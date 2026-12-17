@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>俄羅斯方塊 (AI 演算法修正版)</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
     <style>
         body {
@@ -31,6 +30,7 @@
         input:checked + .slider { background-color: #4f46e5; }
         input:checked + .slider:before { transform: translateX(26px); }
     </style>
+    <link rel="stylesheet" href="./css/tailwind.css?v=20261218">
 </head>
 <body class="bg-slate-800 text-white flex flex-col items-center justify-center min-h-screen p-4">
 
@@ -214,7 +214,7 @@
         function playerMove(dir) { if (isGameOver || isAiActive || isPaused) return; player.pos.x += dir; if (collide(player, board)) player.pos.x -= dir; }
         function playerRotate(dir) { if (isGameOver || isAiActive || isPaused) return; const pos = player.pos.x; let offset = 1; rotate(player.matrix, dir); while (collide(player, board)) { player.pos.x += offset; offset = -(offset + (offset > 0 ? 1 : -1)); if (offset > player.matrix[0].length) { rotate(player.matrix, -dir); player.pos.x = pos; return; } } }
         function createPiece(type) { let matrix, typeId; if (type === 'T') { matrix = SHAPES[1]; typeId = 1; } else if (type === 'O') { matrix = SHAPES[2]; typeId = 2; } else if (type === 'L') { matrix = SHAPES[3]; typeId = 3; } else if (type === 'J') { matrix = SHAPES[4]; typeId = 4; } else if (type === 'I') { matrix = SHAPES[5]; typeId = 5; } else if (type === 'S') { matrix = SHAPES[6]; typeId = 6; } else if (type === 'Z') { matrix = SHAPES[7]; typeId = 7; } return { pos: { x: 0, y: 0 }, matrix: matrix, typeId: typeId }; }
-        function updateHighScore() { if (score > highScore) { highScore = score; localStorage.setItem('tetrisHighScore', highScore); highScoreElement.innerText = highScore; } }
+        function updateHighScore() { if (score > highScore) { highScore = score; localStorage.setItem('tetrisClassicHighScore', highScore); highScoreElement.innerText = highScore; } }
         function handleGameOver() { isGameOver = true; updateHighScore(); gameOverScreen.classList.remove('hidden'); gameOverScreen.classList.add('flex'); finalScoreElement.innerText = score; }
         function playerReset() { const pieces = 'TJLOISZ'; player = nextPiece || createPiece(pieces[pieces.length * Math.random() | 0]); nextPiece = createPiece(pieces[pieces.length * Math.random() | 0]); player.pos.y = 0; player.pos.x = (COLS / 2 | 0) - (player.matrix[0].length / 2 | 0); if (collide(player, board)) { handleGameOver(); } drawNext(); }
         function sweepLines() { let clearedLines = 0; outer: for (let y = board.length - 1; y > 0; --y) { for (let x = 0; x < board[y].length; ++x) { if (board[y][x] === 0) continue outer; } const row = board.splice(y, 1)[0].fill(0); board.unshift(row); y++; clearedLines++; } if (clearedLines > 0) { const lineScores = [0, 40, 100, 300, 1200]; score += lineScores[clearedLines]; scoreElement.innerText = score; } }
@@ -310,7 +310,7 @@
         function executeAiMove() { const bestMove = findBestMove(); if (bestMove) { for (let i = 0; i < bestMove.rotation; i++) { rotate(player.matrix, 1); } player.pos.x = bestMove.x; playerHardDrop(); } else { playerHardDrop(); } }
         function togglePause() { if (isGameOver) return; isPaused = !isPaused; if (isPaused) { pauseScreen.classList.remove('hidden'); pauseScreen.classList.add('flex'); } else { pauseScreen.classList.add('hidden'); pauseScreen.classList.remove('flex'); lastTime = performance.now(); } }
         function update(time = 0) { if (isGameOver) return; if (!isPaused) { const deltaTime = time - lastTime; lastTime = time; if (isAiActive) { if (time - lastAiMoveTime > AI_MOVE_DELAY) { executeAiMove(); lastAiMoveTime = time; } } else { dropCounter += deltaTime; if (dropCounter > dropInterval) { playerDrop(); } } draw(); } requestAnimationFrame(update); }
-        function startGame() { board = createBoard(); score = 0; highScore = localStorage.getItem('tetrisHighScore') || 0; scoreElement.innerText = score; highScoreElement.innerText = highScore; dropInterval = 1000; isGameOver = false; isPaused = false; lastTime = 0; dropCounter = 0; lastAiMoveTime = 0; playerReset(); if (!isPaused) { update(); } }
+        function startGame() { board = createBoard(); score = 0; highScore = parseInt(localStorage.getItem('tetrisClassicHighScore') ?? localStorage.getItem('tetrisHighScore')) || 0; scoreElement.innerText = score; highScoreElement.innerText = highScore; dropInterval = 1000; isGameOver = false; isPaused = false; lastTime = 0; dropCounter = 0; lastAiMoveTime = 0; playerReset(); if (!isPaused) { update(); } }
         function restartGame() { if (isGameOver) { gameOverScreen.classList.add('hidden'); gameOverScreen.classList.remove('flex'); } else { updateHighScore(); } isGameOver = true; pauseScreen.classList.add('hidden'); pauseScreen.classList.remove('flex'); setTimeout(startGame, 0); }
         
         // --- 事件監聽 ---

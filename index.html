@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>我的遊戲大廳</title>
     <!-- 引入 Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入 Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,6 +25,7 @@
             box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
         }
     </style>
+    <link rel="stylesheet" href="./css/tailwind.css?v=20261218">
 </head>
 <body class="bg-gray-900 text-white min-h-screen flex items-center justify-center p-4">
 
@@ -120,7 +120,7 @@
             <div class="card-bg rounded-2xl shadow-2xl p-6 flex flex-col items-center text-center transform hover:scale-105 transition-transform duration-300">
                 <div class="text-6xl mb-4">🧱</div>
                 <h2 class="text-2xl font-bold mb-2">俄羅斯方塊</h2>
-                <p class="text-gray-400 mb-6 flex-grow">因為更新後我感覺不好玩了，所以我偷偷把她留回來</p>
+                <p class="text-gray-400 mb-6 flex-grow">經典版：因為更新後我感覺不好玩了，所以我偷偷把她留回來</p>
                 <a href="./俄羅斯方塊基礎.html" class="play-button w-full bg-blue-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition-all duration-300">
                     開始遊戲
                 </a>
@@ -131,6 +131,16 @@
                 <h2 class="text-2xl font-bold mb-2">合成西瓜</h2>
                 <p class="text-gray-400 mb-6 flex-grow">將小的越合成越大吧</p>
                 <a href="./合成西瓜.html" class="play-button w-full bg-blue-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition-all duration-300">
+                    開始遊戲
+                </a>
+            </div>
+
+            <!-- 遊戲卡片 11: 建築小工 -->
+            <div class="card-bg rounded-2xl shadow-2xl p-6 flex flex-col items-center text-center transform hover:scale-105 transition-transform duration-300">
+                <div class="text-6xl mb-4">🏗️</div>
+                <h2 class="text-2xl font-bold mb-2">建築小工</h2>
+                <p class="text-gray-400 mb-6 flex-grow">看 AI 工頭指揮小工人搬木材蓋房子，按 P 暫停</p>
+                <a href="./建築小工.html" class="play-button w-full bg-blue-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition-all duration-300">
                     開始遊戲
                 </a>
             </div>
