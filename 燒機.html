@@ -8,43 +8,74 @@
 :root{--bg:#0a0a0a;--panel:#101010;--line:#262626;--g:#3ddc84;--y:#ffd23f;--r:#ff4d4d;--c:#4fc3f7;--dim:#777;--txt:#ddd}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:Consolas,"Cascadia Mono","Courier New","Microsoft JhengHei",monospace;font-size:14px}
-.wrap{max-width:1120px;margin:0 auto;padding:12px}
-header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px}
+.wrap{max-width:1240px;margin:0 auto;padding:12px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px}
 h1{font-size:20px;margin:0;color:var(--g);letter-spacing:3px}
-.stats{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
+.stats{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 .money{font-size:24px;color:var(--g)}
 .grid{display:grid;grid-template-columns:1fr;gap:10px}
-@media(min-width:880px){.grid{grid-template-columns:1.25fr 1fr}}
+@media(min-width:960px){.grid{grid-template-columns:1.45fr 1fr}}
 .panel{border:1px solid var(--line);background:var(--panel);padding:10px;margin-bottom:10px}
-.panel h2{font-size:12px;color:var(--dim);margin:0 0 8px;font-weight:normal;letter-spacing:1px}
-canvas#screen{width:100%;aspect-ratio:16/9;display:block;background:#000;border:1px solid var(--line)}
-.scr-info{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13px}
+.panel h2{font-size:12px;color:var(--dim);margin:0 0 8px;font-weight:normal;letter-spacing:1px;display:flex;justify-content:space-between}
+#rig{width:100%;aspect-ratio:8/5;display:block;background:#050505;cursor:pointer}
+#tip{position:fixed;pointer-events:none;background:#000;border:1px solid var(--g);padding:6px 9px;font-size:12px;line-height:1.5;display:none;z-index:40;max-width:240px}
+.monitor{background:#1a1a1a;border:1px solid #333;border-radius:8px;padding:10px 10px 6px;position:relative}
+.monitor canvas{width:100%;aspect-ratio:16/9;display:block;background:#000}
+.monitor .chin{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);padding-top:5px}
+.monitor .led{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--g);margin-left:6px;box-shadow:0 0 6px var(--g)}
+.stand{width:22%;height:16px;margin:0 auto;background:linear-gradient(#222,#151515);clip-path:polygon(20% 0,80% 0,100% 100%,0 100%)}
+.scr-info{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:13px}
 .row{display:flex;align-items:center;margin:5px 0;gap:8px}
-.bar{position:relative;height:10px;background:#1c1c1c;flex:1;overflow:visible}
-.bar>i{position:absolute;left:0;top:0;bottom:0;background:var(--g);transition:width .1s linear}
+.bar{position:relative;height:9px;background:#1c1c1c;flex:1}
+.bar>i{position:absolute;left:0;top:0;bottom:0;background:var(--g)}
 .mark{position:absolute;top:-3px;bottom:-3px;width:2px}
-.lbl{width:64px;color:var(--dim);flex:none}
-.val{width:118px;text-align:right;flex:none}
+.lbl{width:64px;color:var(--dim);flex:none;font-size:13px}
+.val{width:112px;text-align:right;flex:none;font-size:13px}
 .g{color:var(--g)}.y{color:var(--y)}.r{color:var(--r)}.c{color:var(--c)}.d{color:var(--dim)}
-button{font:inherit;background:#181818;color:var(--txt);border:1px solid #333;padding:6px 10px;cursor:pointer;min-width:74px}
+button{font:inherit;background:#181818;color:var(--txt);border:1px solid #333;padding:6px 10px;cursor:pointer}
 button:hover:not(:disabled){border-color:var(--g);color:var(--g)}
 button:disabled{opacity:.35;cursor:not-allowed}
-button.sm{min-width:34px;padding:6px 8px}
-.up{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px dashed var(--line);padding:7px 0}
-.up:first-of-type{border-top:none}
-.up .eff{color:var(--dim);font-size:12px;margin-top:2px}
-.up .btns{display:flex;gap:4px;flex:none}
-#log{height:170px;overflow-y:auto;font-size:12px;line-height:1.55;white-space:pre-wrap}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.shopbtn{background:#0f2a1c;border:1px solid var(--g);color:var(--g);font-size:16px;padding:8px 18px;letter-spacing:2px}
+.shopbtn:hover{background:#164a2f}
+.ctrls{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#log{height:150px;overflow-y:auto;font-size:12px;line-height:1.55;white-space:pre-wrap}
+input[type=range]{width:100%;accent-color:var(--y)}
+.blink{animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:.25}}
+.foot{display:flex;justify-content:space-between}
+a.back{color:var(--dim);text-decoration:none;border:1px solid #333;padding:6px 12px}
+a.back:hover{color:var(--g);border-color:var(--g)}
+/* 彈窗 */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
 .overlay.show{display:flex}
 .overlay .box{border:1px solid var(--r);padding:22px;max-width:440px;width:100%;background:#000;text-align:center}
 .overlay .big{font-size:30px;letter-spacing:4px;margin-bottom:10px}
 .overlay p{line-height:1.6;margin:6px 0}
-input[type=range]{width:100%;accent-color:var(--y)}
-.blink{animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:.25}}
-.foot{display:flex;justify-content:space-between;margin-top:4px}
-a.back{color:var(--dim);text-decoration:none;border:1px solid #333;padding:6px 12px}
-a.back:hover{color:var(--g);border-color:var(--g)}
+/* 商店 */
+.shop{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;z-index:50;padding:14px;overflow-y:auto}
+.shop.show{display:block}
+.shop-box{max-width:980px;margin:0 auto;background:#0b0b0b;border:1px solid var(--g);box-shadow:0 0 30px rgba(61,220,132,.15)}
+.shop-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);gap:10px;position:sticky;top:0;background:#0b0b0b;z-index:2}
+.shop-head .t{color:var(--g);font-size:18px;letter-spacing:3px}
+.shop-money{position:relative}
+.minus{position:absolute;right:0;top:0;color:var(--r);animation:up 1s ease-out forwards;pointer-events:none;white-space:nowrap}
+@keyframes up{to{transform:translateY(-28px);opacity:0}}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:none;border-right:1px solid var(--line);background:transparent;padding:10px 16px;color:var(--dim);white-space:nowrap}
+.tabs button.on{color:var(--g);background:#122;box-shadow:inset 0 -2px 0 var(--g)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;padding:14px}
+.card{border:1px solid #2c2c2c;background:#111;padding:10px;position:relative;overflow:hidden;transition:border-color .2s}
+.card:hover{border-color:#3a5a48}
+.card canvas{width:100%;aspect-ratio:2/1;display:block;background:radial-gradient(ellipse at center,#1a1f1c,#0a0a0a);border:1px solid #1f1f1f}
+.card .nm{margin-top:8px;font-size:15px}
+.card .ft{font-size:13px;margin:4px 0}
+.card .ln{font-size:12px;line-height:1.6}
+.card .ladder{margin:6px 0;letter-spacing:3px;font-size:12px}
+.card .buy{width:100%;margin-top:8px;padding:9px;font-size:15px;background:#0f2a1c;border-color:var(--g);color:var(--g)}
+.card .buy:disabled{background:#181818;border-color:#333;color:var(--dim)}
+.card.lock{opacity:.55}
+.stamp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,40,25,.85);color:var(--g);font-size:28px;letter-spacing:6px;animation:stamp .9s ease-out forwards;pointer-events:none}
+.stamp span{border:3px solid var(--g);padding:6px 16px;transform:rotate(-8deg)}
+@keyframes stamp{0%{opacity:0;transform:scale(1.6)}20%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -54,14 +85,36 @@ a.back:hover{color:var(--g);border-color:var(--g)}
     <div class="stats">
       <div><span class="money" id="money">$0</span> <span class="d" id="income">+$0/s</span></div>
       <div class="d">時間 <span id="ptime">00:00</span></div>
+      <button class="shopbtn" id="openShop">商店</button>
     </div>
   </header>
 
   <div class="grid">
     <div>
       <div class="panel">
+        <h2><span>&gt; 我的電腦</span><span id="caseName"></span></h2>
+        <canvas id="rig"></canvas>
+        <div class="d" style="font-size:12px;margin-top:6px">點零件可以直接開商店</div>
+      </div>
+      <div class="panel">
+        <h2>&gt; 系統狀態</h2>
+        <div class="row"><span class="lbl">溫度</span><div class="bar"><i id="tBar"></i><span class="mark" style="left:72.2%;background:var(--y)"></span><span class="mark" style="left:83.3%;background:var(--r)"></span></div><span class="val" id="tTxt">30°C</span></div>
+        <div class="row"><span class="lbl">CPU 耐久</span><div class="bar"><i id="cpuBar"></i></div><span class="val" id="cpuTxt">100%</span></div>
+        <div class="row"><span class="lbl">電源負載</span><div class="bar"><i id="wBar"></i></div><span class="val" id="wTxt">0/200W</span></div>
+        <div class="row"><span class="lbl">電源耐久</span><div class="bar"><i id="psuBar"></i></div><span class="val" id="psuTxt">100%</span></div>
+        <div class="row"><span class="lbl">記憶體</span><div class="bar"><i id="ramBar"></i></div><span class="val" id="ramTxt">0/60</span></div>
+        <div id="warn" style="min-height:20px;margin-top:6px;font-size:13px"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
         <h2>&gt; 螢幕輸出</h2>
-        <canvas id="screen"></canvas>
+        <div class="monitor">
+          <canvas id="screen"></canvas>
+          <div class="chin"><span id="resName2">16x9</span><span>BURN-IN<span class="led"></span></span></div>
+        </div>
+        <div class="stand"></div>
         <div class="scr-info">
           <span>解析度 <b class="y" id="resName">16x9</b> <span class="d" id="fpsTxt">4fps</span></span>
           <span class="d" id="nextTxt"></span>
@@ -70,33 +123,17 @@ a.back:hover{color:var(--g);border-color:var(--g)}
       </div>
 
       <div class="panel">
-        <h2>&gt; 算力分配</h2>
+        <h2>&gt; 控制</h2>
         <div class="row"><span class="g">接案賺錢 <b id="splitA">70%</b></span><span style="flex:1"></span><span class="c">渲染畫面 <b id="splitB">30%</b></span></div>
         <input type="range" id="split" min="0" max="100" step="5" value="70">
         <div class="row d" style="font-size:12px"><span>算力 <b class="g" id="cTxt">0</b></span><span style="flex:1"></span><span>渲染力 <b class="c" id="rTxt">0</b></span></div>
+        <div class="ctrls">
+          <button id="bDust">清灰</button>
+          <button id="bClockDn">降頻 -0.25GHz</button>
+          <button id="bWallT" style="display:none"></button>
+        </div>
       </div>
 
-      <div class="panel">
-        <h2>&gt; 系統狀態</h2>
-        <div class="row"><span class="lbl">溫度</span><div class="bar"><i id="tBar"></i><span class="mark" style="left:72.2%;background:var(--y)"></span><span class="mark" style="left:83.3%;background:var(--r)"></span></div><span class="val" id="tTxt">30°C</span></div>
-        <div class="row"><span class="lbl">CPU 耐久</span><div class="bar"><i id="cpuBar"></i></div><span class="val" id="cpuTxt">100%</span></div>
-        <div class="row"><span class="lbl">電源負載</span><div class="bar"><i id="wBar"></i></div><span class="val" id="wTxt">0/200W</span></div>
-        <div class="row"><span class="lbl">電源耐久</span><div class="bar"><i id="psuBar"></i></div><span class="val" id="psuTxt">100%</span></div>
-        <div class="row"><span class="lbl">記憶體</span><div class="bar"><i id="ramBar"></i></div><span class="val" id="ramTxt">0/60</span></div>
-        <div class="row"><span class="lbl">風扇效率</span><div class="bar"><i id="dustBar"></i></div><span class="val" id="dustTxt">100%</span></div>
-        <div id="warn" style="min-height:20px;margin-top:6px;font-size:13px"></div>
-      </div>
-    </div>
-
-    <div>
-      <div class="panel">
-        <h2>&gt; 升級</h2>
-        <div id="ups"></div>
-      </div>
-      <div class="panel">
-        <h2>&gt; 設備商店</h2>
-        <div id="shop"></div>
-      </div>
       <div class="panel">
         <h2>&gt; 紀錄</h2>
         <div id="log"></div>
@@ -106,6 +143,20 @@ a.back:hover{color:var(--g);border-color:var(--g)}
         <button id="resetBtn">重新開始</button>
       </div>
     </div>
+  </div>
+</div>
+
+<div id="tip"></div>
+
+<div class="shop" id="shop">
+  <div class="shop-box">
+    <div class="shop-head">
+      <span class="t">商店</span>
+      <span class="shop-money"><span class="money" id="shopMoney">$0</span><span id="minusBox"></span></span>
+      <button id="closeShop">關閉</button>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="cards" id="cards"></div>
   </div>
 </div>
 
@@ -119,7 +170,7 @@ const WIN_HOLD = 60;
 const SHOP = {
   psu:   { name:'電源',   list:[{n:'200W 雜牌',v:200,c:0},{n:'350W 銅牌',v:350,c:120},{n:'550W 銀牌',v:550,c:600},{n:'850W 金牌',v:850,c:2500},{n:'1200W 白金',v:1200,c:9000},{n:'1600W 鈦金',v:1600,c:25000}], eff:t=>`上限 ${t.v}W`},
   cooler:{ name:'散熱器', list:[{n:'原廠散熱',v:1,c:0},{n:'塔扇',v:2.5,c:150},{n:'240 水冷',v:5,c:900},{n:'360 水冷',v:8,c:4000},{n:'分體水冷',v:13,c:15000}], eff:t=>`散熱力 ${t.v}`},
-  ram:   { name:'記憶體', list:[{n:'8GB',v:60,c:0},{n:'16GB',v:150,c:100},{n:'32GB',v:350,c:700},{n:'64GB',v:800,c:3500}], eff:t=>`算力上限 ${t.v}`},
+  ram:   { name:'記憶體', list:[{n:'8GB',v:80,c:0},{n:'16GB',v:200,c:60},{n:'32GB',v:450,c:300},{n:'64GB',v:900,c:1500}], eff:t=>`算力上限 ${t.v}`},
   gpu:   { name:'顯示卡', list:[{n:'內顯',v:1,w:0,c:0},{n:'入門卡',v:3,w:60,c:300},{n:'中階卡',v:6,w:150,c:2000},{n:'高階卡',v:12,w:280,c:8000},{n:'旗艦卡',v:24,w:420,c:30000}], eff:t=>`渲染 x${t.v}，吃電 ${t.w}W`},
   case:  { name:'機殼',   list:[{n:'小機殼',v:2,c:0},{n:'中塔',v:4,c:80},{n:'全塔',v:8,c:800},{n:'開放架',v:12,c:5000}], eff:t=>`風扇位 ${t.v}`},
 };
@@ -154,6 +205,7 @@ let S = load();
 
 // ===== 小工具 =====
 const $ = id => document.getElementById(id);
+const TAU = Math.PI*2;
 const clock = () => 1 + S.clockStep*0.25;
 function fmt(n){
   if(n < 10) return n.toFixed(1);
@@ -162,6 +214,8 @@ function fmt(n){
   return (n/1e6).toFixed(2)+'M';
 }
 const mmss = s => String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+function hash(i){ const x = Math.sin(i*127.1+11.7)*43758.5453; return x - Math.floor(x); }
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 function log(msg, cls='d'){
   S.logs.push({t:mmss(S.playTime), m:msg, c:cls});
   if(S.logs.length > 80) S.logs.shift();
@@ -180,7 +234,7 @@ const fanCost   = () => Math.round(20*Math.pow(1.5, S.fans-1));
 const dustCost  = () => 5 + 3*S.fans;
 
 // ===== 模擬 =====
-let M = {};   // 這一刻算出來的數字，給畫面用
+let M = {tier:0, util:0, R:0, C:0, income:0, totW:0, psuCap:200, ramCap:60, rawFull:0, thr:1, s:0.7};
 const flags = {};
 function edge(key, on, msg, cls){ if(on && !flags[key]) log(msg, cls); flags[key] = on; }
 
@@ -190,7 +244,6 @@ function sim(dt){
   const gpu = SHOP.gpu.list[S.gpu], psu = SHOP.psu.list[S.psu], ram = SHOP.ram.list[S.ram], cool = SHOP.cooler.list[S.cooler];
   const s = S.split/100;
 
-  // 溫度牆：太熱自動降頻
   let thr = 1;
   if(!S.wallOff && S.T > 85) thr = Math.max(0.4, 1 - (S.T-85)/25);
 
@@ -199,7 +252,6 @@ function sim(dt){
   const gpuW = gpu.w * (0.2 + 0.8*(1-s));
   const totW = cpuW + gpuW;
 
-  // 電源超載：算力打折，電源受損
   let brown = 1;
   if(totW > psu.v){ brown = psu.v/totW; S.psuHP -= (totW/psu.v - 1) * 40 * dt; }
   else S.psuHP = Math.min(100, S.psuHP + 1*dt);
@@ -209,7 +261,6 @@ function sim(dt){
   const R = C * (1-s) * gpu.v;
   S.money += income * dt;
 
-  // 溫度
   const heat = cpuW + gpuW*0.5;
   const coef = cool.v + S.fans * 0.4 * S.dust;
   const Teq = 25 + heat/coef;
@@ -217,10 +268,8 @@ function sim(dt){
   if(S.T > 95) S.cpuHP -= (S.T-95) * 0.8 * dt;
   else if(S.T < 80) S.cpuHP = Math.min(100, S.cpuHP + 0.3*dt);
 
-  // 灰塵
   S.dust = Math.max(0.3, S.dust - 0.0025*dt);
 
-  // 解析度
   let tier = 0;
   for(let i=0;i<RES.length;i++) if(R >= RES[i].need) tier = i;
   if(tier > S.bestTier){
@@ -228,6 +277,7 @@ function sim(dt){
       const bonus = Math.round(RES[i].need*0.5);
       S.money += bonus;
       log(`解鎖解析度 ${RES[i].n}，獎金 $${fmt(bonus)}`, 'y');
+      floatText('mon', `${RES[i].n} 解鎖`, '#ffd23f');
     }
     S.bestTier = tier;
     save();
@@ -238,40 +288,46 @@ function sim(dt){
   } else S.hold = 0;
 
   edge('throttle', thr < 1, `溫度 ${Math.round(S.T)}°C，開始降頻`, 'y');
-  edge('hot', S.T > 95, '過熱！CPU 正在受損', 'r');
+  edge('hot', S.T > 95, '過熱！CPU 著火了', 'r');
   edge('psuOver', totW > psu.v, `電源超載 ${Math.round(totW)}/${psu.v}W`, 'r');
   edge('dusty', S.dust < 0.6, '風扇積灰了，記得清', 'y');
 
-  M = {c, raw, cpuW, gpuW, totW, psuCap:psu.v, C, income, R, tier, thr, ramCap:ram.v, rawFull:S.cores*c*10*thr};
+  M = {c, C, income, R, tier, thr, s, totW, cpuW, gpuW, psuCap:psu.v, ramCap:ram.v, rawFull:raw,
+       util: clamp(C/Math.max(1,raw),0,1)*brown, brown};
 
   if(S.cpuHP <= 0) burnCPU();
   if(S.psuHP <= 0) burnPSU();
 }
 
+// ===== 燒毀 =====
+let paused = false;
+const fx = {cpuBurnAt:-99, psuBurnAt:-99, gpuBurnAt:-99, oldCores:2, floats:[], parts:[], hl:{}};
 function burnCPU(){
   const was = `${S.cores} 核 ${clock().toFixed(2)}GHz`;
+  fx.oldCores = S.cores; fx.cpuBurnAt = now();
   S.cores = 2; S.clockStep = 0; S.cpuHP = 100; S.T = 40; S.burns++;
   log(`CPU 燒毀（原本 ${was}），核心和時脈歸零`, 'r');
   save();
-  showBurn('CPU 燒毀', `溫度太高太久，CPU 冒煙了。<br>核心回到 2 核、時脈回到 1.00GHz。<br><span class="d">其他設備還在。</span>`);
+  paused = true;
+  setTimeout(() => showBurn('CPU 燒毀', `溫度太高太久，CPU 燒起來了。<br>換上一顆新的：2 核、1.00GHz。<br><span class="d">其他設備還在。</span>`), 1800);
 }
 function burnPSU(){
   const name = SHOP.psu.list[S.psu].n, wasBase = S.psu === 0;
+  fx.psuBurnAt = now();
   S.psu = 0; S.psuHP = 100; S.burns++;
   let extra = '';
   if(S.gpu > 0 && Math.random() < 0.35){
     extra = `<br><span class="r">${SHOP.gpu.list[S.gpu].n}也一起陪葬了。</span>`;
     log(`顯示卡 ${SHOP.gpu.list[S.gpu].n} 被電源一起帶走`, 'r');
+    fx.gpuBurnAt = now(); fx.oldGpu = S.gpu;
     S.gpu = 0;
   }
   const after = wasBase ? '換了一顆新的 200W 雜牌' : '換回 200W 雜牌';
   log(`電源 ${name} 燒毀，${after}`, 'r');
   save();
-  showBurn('電源燒毀', `超載太久，${name} 爆了。<br>${after}。${extra}`);
+  paused = true;
+  setTimeout(() => showBurn('電源燒毀', `超載太久，${name} 爆了。<br>${after}。${extra}`), 1800);
 }
-
-// ===== 彈窗 =====
-let paused = false;
 function showBurn(title, body){
   paused = true;
   $('ovBox').style.borderColor = 'var(--r)';
@@ -289,56 +345,514 @@ function showWin(){
   $('ovOk').onclick = closeOverlay;
 }
 function closeOverlay(){ $('overlay').classList.remove('show'); paused = false; }
+const now = () => performance.now()/1000;
 
-// ===== 升級與商店 =====
-function buy(cost, fn){
-  if(S.money < cost) return;
-  S.money -= cost; fn(); save(); updateUI();
-}
-function upRow(id){
-  return `<div class="up"><div><div id="${id}N"></div><div class="eff" id="${id}E"></div></div><div class="btns" id="${id}B"></div></div>`;
-}
-function buildUI(){
-  $('ups').innerHTML = ['uCore','uClock','uFan','uDust'].map(upRow).join('');
-  $('shop').innerHTML = Object.keys(SHOP).map(k => upRow('s_'+k)).join('') + upRow('sWall');
-
-  $('uCoreB').innerHTML = `<button id="bCore"></button>`;
-  $('uClockB').innerHTML = `<button class="sm" id="bClockDn" title="降頻">-</button><button id="bClock"></button>`;
-  $('uFanB').innerHTML = `<button id="bFan"></button>`;
-  $('uDustB').innerHTML = `<button id="bDust"></button>`;
-  $('bCore').onclick = () => buy(coreCost(), () => { S.cores++; log(`核心 → ${S.cores}`); });
-  $('bClock').onclick = () => buy(clockCost(), () => { S.clockStep++; log(`時脈 → ${clock().toFixed(2)}GHz`); });
-  $('bClockDn').onclick = () => { if(S.clockStep>0){ S.clockStep--; log(`降頻 → ${clock().toFixed(2)}GHz`); save(); updateUI(); } };
-  $('bFan').onclick = () => buy(fanCost(), () => { S.fans++; log(`風扇 → ${S.fans}`); });
-  $('bDust').onclick = () => buy(dustCost(), () => { S.dust = 1; log('風扇清乾淨了', 'g'); });
-
-  for(const k of Object.keys(SHOP)){
-    $('s_'+k+'B').innerHTML = `<button id="b_${k}"></button>`;
-    $('b_'+k).onclick = () => {
-      const next = SHOP[k].list[S[k]+1]; if(!next) return;
-      buy(next.c, () => { S[k]++; log(`買了 ${SHOP[k].name}：${next.n}`, 'g'); });
-    };
+// ===== 畫零件（電腦圖和商店圖示共用）=====
+function rr(g,x,y,w,h,r){ g.beginPath(); if(g.roundRect) g.roundRect(x,y,w,h,r); else g.rect(x,y,w,h); }
+function drawFan(g,x,y,r,ang,o={}){
+  g.save(); g.translate(x,y);
+  g.fillStyle = '#121212'; g.beginPath(); g.arc(0,0,r,0,TAU); g.fill();
+  g.strokeStyle = o.ring || '#3a3a3a'; g.lineWidth = Math.max(1.5, r*0.09); g.stroke();
+  g.rotate(ang);
+  g.fillStyle = o.blade || '#4fc3f7';
+  for(let i=0;i<7;i++){
+    g.rotate(TAU/7);
+    g.beginPath(); g.moveTo(r*0.2,0);
+    g.quadraticCurveTo(r*0.6,-r*0.38,r*0.88,-r*0.06);
+    g.quadraticCurveTo(r*0.6,r*0.1,r*0.2,0); g.fill();
   }
-  $('sWallB').innerHTML = `<button id="bWall"></button>`;
-  $('bWall').onclick = () => {
-    if(!S.wallBought) buy(WALL_COST, () => { S.wallBought = true; S.wallOff = true; log('溫度牆已解除，不會自動降頻了', 'y'); });
-    else { S.wallOff = !S.wallOff; log(S.wallOff ? '溫度牆：關' : '溫度牆：開', 'y'); save(); updateUI(); }
-  };
-
-  $('split').value = S.split;
-  $('split').oninput = e => { S.split = +e.target.value; updateUI(); };
-  $('split').onchange = () => save();
-  $('resetBtn').onclick = () => {
-    if(!confirm('確定要重新開始？所有進度都會清掉。')) return;
-    S = fresh(); saveOK = true; save(); $('split').value = S.split; renderLog(); updateUI();
-  };
+  g.fillStyle = '#2a2a2a'; g.beginPath(); g.arc(0,0,r*0.22,0,TAU); g.fill();
+  g.restore();
+  if(o.dust > 0.03){
+    g.fillStyle = `rgba(150,130,100,${Math.min(0.9,o.dust).toFixed(2)})`;
+    for(let i=0;i<16;i++){ const a = hash(i*3+x)*TAU, d = hash(i*7+y)*r*0.9; g.fillRect(x+Math.cos(a)*d, y+Math.sin(a)*d, r*0.13, r*0.13); }
+  }
+}
+function drawSlot(g,x,y,r){
+  g.save(); g.setLineDash([4,4]); g.strokeStyle = '#333'; g.lineWidth = 1.5;
+  g.beginPath(); g.arc(x,y,r,0,TAU); g.stroke(); g.restore();
+  g.fillStyle = '#3a3a3a'; g.font = `${r*0.8}px Consolas,monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('+',x,y+1);
+}
+function drawCPU(g,cx,cy,s,o){
+  const x = cx-s/2, y = cy-s/2;
+  g.fillStyle = '#1d3b2c'; rr(g,x-7,y-7,s+14,s+14,6); g.fill();
+  g.fillStyle = o.burnt ? '#141414' : '#262626'; rr(g,x,y,s,s,5); g.fill();
+  g.strokeStyle = o.burnt ? '#4a3a20' : '#c8a040'; g.lineWidth = 2; g.stroke();
+  const n = 4, gap = s*0.045, ts = (s-gap*(n+1))/n;
+  for(let i=0;i<16;i++){
+    const r = Math.floor(i/4), c = i%4, tx = x+gap+c*(ts+gap), ty = y+gap+r*(ts+gap);
+    if(i < o.cores){
+      if(o.burnt){
+        g.fillStyle = '#0b0b0b'; rr(g,tx,ty,ts,ts,3); g.fill();
+        g.strokeStyle = '#5a3a1a'; g.lineWidth = 1; g.beginPath(); g.moveTo(tx+ts*0.2,ty+ts*0.1); g.lineTo(tx+ts*0.5,ty+ts*0.55); g.lineTo(tx+ts*0.35,ty+ts*0.9); g.stroke();
+      } else {
+        const fl = 0.55 + 0.45*Math.abs(Math.sin(o.t*(3+hash(i)*6)+i*1.7));
+        const a = 0.18 + 0.82*o.util*fl;
+        g.fillStyle = o.throttle ? `rgba(255,210,63,${a.toFixed(2)})` : `rgba(61,220,132,${a.toFixed(2)})`;
+        rr(g,tx,ty,ts,ts,3); g.fill();
+        g.strokeStyle = o.newIdx === i ? '#fff' : (o.throttle ? 'rgba(255,210,63,.9)' : 'rgba(61,220,132,.9)');
+        g.lineWidth = o.newIdx === i ? 2.5 : 1.5; g.stroke();
+      }
+    } else {
+      g.save(); g.setLineDash([3,3]); g.strokeStyle = '#3a3a3a'; g.lineWidth = 1; rr(g,tx,ty,ts,ts,3); g.stroke(); g.restore();
+      if(i === o.cores && o.plus){ g.fillStyle = '#3ddc84'; g.font = `${ts*0.6}px Consolas,monospace`; g.textAlign='center'; g.textBaseline='middle'; g.fillText('+',tx+ts/2,ty+ts/2+1); }
+    }
+  }
+}
+function drawRAM(g,x,y,h,tier,t,o={}){
+  for(let i=0;i<4;i++){
+    const sx = x + i*22;
+    g.fillStyle = '#1a1a1a'; g.fillRect(sx-2,y-4,18,h+8);
+    if(i > tier) continue;
+    g.fillStyle = '#14532d'; g.fillRect(sx,y,14,h);
+    g.fillStyle = '#0a0a0a'; for(let k=0;k<6;k++) g.fillRect(sx+2, y+8+k*(h-16)/6, 10, (h-16)/6-4);
+    if(tier >= 2){ g.fillStyle = '#2e2e33'; g.fillRect(sx,y+4,14,h-8); g.fillStyle = '#c8a040'; g.fillRect(sx+6,y+10,2,h-20); }
+    if(tier >= 3){ g.fillStyle = `hsl(${(t*80+i*50)%360},90%,60%)`; g.fillRect(sx,y,14,5); }
+    g.fillStyle = '#c8a040'; g.fillRect(sx+1,y+h-3,12,3);
+    if(o.bottleneck && Math.floor(t*3)%2===0){ g.strokeStyle = '#ff4d4d'; g.lineWidth = 2; g.strokeRect(sx-1,y-1,16,h+2); }
+  }
+}
+const GPU_LEN = [0,200,260,330,400];
+function drawGPU(g,x,y,tier,t,o={}){
+  if(tier === 0){
+    g.save(); g.setLineDash([5,4]); g.strokeStyle = '#3a3a3a'; g.strokeRect(x,y+18,300,14); g.restore();
+    g.fillStyle = '#555'; g.font = '12px Consolas,monospace'; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillText('PCIe 空槽（用內顯）', x+8, y+25);
+    return;
+  }
+  const L = GPU_LEN[tier], H = tier >= 4 ? 62 : 50;
+  const shroud = ['', '#2a2a2a', '#2b3240', '#24303c', '#161616'][tier];
+  g.fillStyle = '#b8b8b8'; g.fillRect(x-8,y-4,6,H+8);
+  g.fillStyle = '#c8a040'; g.fillRect(x+30,y+H,L*0.5,5);
+  g.fillStyle = o.burnt ? '#0e0e0e' : shroud; rr(g,x,y,L,H,6); g.fill();
+  g.strokeStyle = o.burnt ? '#3a2a1a' : (tier >= 3 ? '#4fc3f7' : '#444'); g.lineWidth = 1.5; g.stroke();
+  if(tier >= 4 && !o.burnt){ g.fillStyle = `hsl(${(t*90)%360},90%,60%)`; g.fillRect(x+8,y+3,L-16,3); }
+  const nf = [0,1,2,3,3][tier], fr = H*0.38;
+  for(let i=0;i<nf;i++){
+    const fx_ = x + L*(i+0.5)/nf;
+    drawFan(g, fx_, y+H/2, fr, o.burnt ? 0 : t*(3+(o.load||0)*16)+i, {blade: o.burnt ? '#222' : '#6f8fa0', ring:'#333'});
+  }
+  g.fillStyle = o.burnt ? '#555' : '#aaa'; g.font = '10px Consolas,monospace'; g.textAlign = 'right'; g.textBaseline = 'alphabetic';
+  g.fillText(SHOP.gpu.list[tier].n.toUpperCase(), x+L-6, y+H-4);
+}
+const PSU_COL = ['#666','#b07040','#c0c0c8','#e0b040','#e8eef4','#9ad0ff'];
+function drawPSU(g,x,y,tier,t,o={}){
+  const w = 160, h = 46;
+  g.fillStyle = o.burnt ? '#0c0c0c' : '#1e1e1e'; rr(g,x,y,w,h,4); g.fill();
+  g.strokeStyle = o.over ? (Math.floor(t*6)%2 ? '#ff4d4d' : '#552') : '#3a3a3a'; g.lineWidth = 2; g.stroke();
+  g.strokeStyle = '#333'; g.lineWidth = 1;
+  g.beginPath(); g.arc(x+26,y+h/2,16,0,TAU); g.stroke();
+  for(let k=-12;k<=12;k+=5){ g.beginPath(); g.moveTo(x+26+k,y+h/2-14); g.lineTo(x+26+k,y+h/2+14); g.stroke(); }
+  g.fillStyle = o.burnt ? '#333' : PSU_COL[tier]; g.fillRect(x+52,y+10,96,26);
+  g.fillStyle = '#111'; g.font = 'bold 14px Consolas,monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(SHOP.psu.list[tier].v+'W', x+100, y+24);
+  g.fillStyle = o.over ? '#ff4d4d' : '#3ddc84'; g.fillRect(x+w-10,y+6,4,4);
+}
+function drawTower(g,x,y,w,h,t,spin){
+  g.fillStyle = '#9aa3ad';
+  for(let k=0;k<h;k+=5) g.fillRect(x,y+k,w,3);
+  drawFan(g, x+w/2, y+h/2, Math.min(w,h)*0.42, spin, {blade:'#7a8a99'});
+}
+function drawRadiator(g,x,y,w,h,nf,spin){
+  g.fillStyle = '#222'; g.fillRect(x,y,w,h);
+  g.strokeStyle = '#3a3a3a'; g.lineWidth = 1;
+  for(let k=x+3;k<x+w;k+=4){ g.beginPath(); g.moveTo(k,y+2); g.lineTo(k,y+h-2); g.stroke(); }
+  if(nf) for(let i=0;i<nf;i++) drawFan(g, x+w*(i+0.5)/nf, y+h/2, h*0.42, spin+i, {blade:'#4fc3f7'});
+}
+function tube(g,pts,t,color,speed,width=6){
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  g.strokeStyle = '#1c1c1c'; g.lineWidth = width; g.beginPath(); pts.forEach((p,i)=> i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.stroke();
+  g.strokeStyle = color; g.lineWidth = width*0.45; g.setLineDash([5,9]); g.lineDashOffset = -t*speed; g.stroke();
+  g.restore();
 }
 
-function setBtn(id, txt, enabled){ const b = $(id); b.textContent = txt; b.disabled = !enabled; }
-function bar(id, pct, color){ const b = $(id); b.style.width = Math.max(0,Math.min(100,pct))+'%'; if(color) b.style.background = color; }
+// ===== 電腦全圖 =====
+const rig = $('rig'), rctx = rig.getContext('2d');
+const RW = 800, RH = 500;
+const CPU = {x:300, y:195, s:118};
+const FAN_SLOTS = [[52,110],[740,110],[740,200],[190,42],[290,42],[740,290],[52,200],[390,42],[740,380],[490,42],[740,460],[590,42]];
+const HIT = {
+  cpu:   {x:230,y:125,w:140,h:140, tab:'cpu', nm:'CPU'},
+  clock: {x:100,y:250,w:120,h:58, tab:'cpu', nm:'時脈'},
+  cooler:{x:372,y:100,w:60,h:180, tab:'cool', nm:'散熱器'},
+  ram:   {x:448,y:120,w:96,h:150, tab:'ram', nm:'記憶體'},
+  gpu:   {x:120,y:318,w:420,h:72, tab:'gpu', nm:'顯示卡'},
+  psu:   {x:60,y:428,w:170,h:56, tab:'psu', nm:'電源'},
+  fans:  {x:700,y:60,w:90,h:440, tab:'cool', nm:'風扇'},
+  fans2: {x:150,y:10,w:480,h:62, tab:'cool', nm:'風扇'},
+};
+function resizeRig(){
+  const dpr = Math.min(2, window.devicePixelRatio||1);
+  rig.width = Math.round(rig.clientWidth*dpr); rig.height = Math.round(rig.width*RH/RW);
+}
+function spawn(p){ if(fx.parts.length < 500) fx.parts.push(p); }
+let pdt = 1/30;
+function rate(n){ const v = n*pdt*6; return Math.floor(v) + (Math.random() < v%1 ? 1 : 0); }
+function flames(x,y,w,n,size){
+  n = rate(n);
+  for(let i=0;i<n;i++) spawn({x:x+Math.random()*w, y, vx:(Math.random()-0.5)*20, vy:-40-Math.random()*60, life:0, max:0.5+Math.random()*0.6, s:size*(0.6+Math.random()*0.6), k:'fire'});
+}
+function smoke(x,y,w,n){
+  for(let i=0;i<n;i++) spawn({x:x+Math.random()*w, y, vx:(Math.random()-0.5)*15, vy:-20-Math.random()*25, life:0, max:2+Math.random()*1.5, s:6+Math.random()*6, k:'smoke'});
+}
+function sparks(x,y,n){
+  for(let i=0;i<n;i++){ const a = -Math.PI*Math.random(); const v = 80+Math.random()*120; spawn({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:0, max:0.25+Math.random()*0.3, s:2, k:'spark'}); }
+}
+function floatText(comp, text, color){
+  const n = fx.floats.filter(f => f.comp === comp).length;
+  fx.floats.push({comp, text, color, born: shopOpen ? null : now() + n*0.35});
+}
+function highlight(comp){ fx.hl[comp] = shopOpen ? null : now(); }
+const COMP_POS = {cpu:[300,110], cooler:[400,95], ram:[496,110], gpu:[330,310], psu:[140,420], fans:[700,60], case:[400,30], mon:[540,410], clock:[160,240]};
 
+let fanAng = 0, gpuAng = 0, lastRig = 0;
+function drawRig(t){
+  const g = rctx, sc = rig.width/RW, dt = lastRig ? Math.min(0.1, t-lastRig) : 0; lastRig = t;
+  g.setTransform(sc,0,0,sc,0,0);
+  pdt = dt || 1/30;
+  g.clearRect(0,0,RW,RH);
+  const tc = S.case, T = S.T;
+  const cpuBurning = t - fx.cpuBurnAt < 2.5, psuBurning = t - fx.psuBurnAt < 2.5, gpuBurning = t - fx.gpuBurnAt < 2.5;
+
+  // 機殼
+  g.fillStyle = tc === 3 ? '#070707' : '#0e0e10'; g.fillRect(10,8,RW-20,RH-14);
+  if(tc === 3){
+    g.strokeStyle = '#555'; g.lineWidth = 6; g.strokeRect(14,12,RW-28,RH-22);
+    g.fillStyle = '#444'; for(let k=40;k<RW-20;k+=90) g.fillRect(k,12,4,RH-22);
+  } else {
+    g.strokeStyle = '#2c2c2c'; g.lineWidth = 4; g.strokeRect(12,10,RW-24,RH-18);
+    if(tc >= 1){ g.fillStyle = 'rgba(120,200,255,.035)'; g.fillRect(14,12,RW-28,RH-22); g.strokeStyle='rgba(255,255,255,.05)'; g.lineWidth=2; g.beginPath(); g.moveTo(40,RH-20); g.lineTo(200,20); g.stroke(); }
+    if(tc >= 2){ g.strokeStyle = `hsl(${(t*40)%360},90%,55%)`; g.lineWidth = 2; g.strokeRect(16,14,RW-32,RH-26); }
+  }
+  // 主機板
+  g.fillStyle = '#0c2219'; g.fillRect(95,80,600-95+20,345);
+  g.strokeStyle = '#163a2a'; g.lineWidth = 1;
+  for(let i=0;i<14;i++){ const yy = 95+i*24; g.beginPath(); g.moveTo(100,yy); g.lineTo(220+hash(i)*80,yy); g.lineTo(240+hash(i)*80,yy+12); g.stroke(); }
+  g.fillStyle = '#1f2f28'; g.fillRect(560,300,50,60);
+
+  // 熱氣光暈
+  const heat = clamp((T-45)/60,0,1);
+  if(heat > 0){
+    const hg = g.createRadialGradient(CPU.x,CPU.y,20,CPU.x,CPU.y,90+heat*120);
+    hg.addColorStop(0,`rgba(255,${Math.round(120-heat*100)},0,${(0.15+heat*0.45).toFixed(2)})`); hg.addColorStop(1,'rgba(255,40,0,0)');
+    g.fillStyle = hg; g.fillRect(0,0,RW,RH);
+  }
+
+  // 電線（電流）
+  const over = M.totW > M.psuCap;
+  const cur = over ? '#ff4d4d' : '#ffd23f', spd = 20 + M.totW/6;
+  tube(g, [[110,428],[75,428],[75,150],[CPU.x-CPU.s/2-10,150]], t, cur, spd, 7);
+  if(S.gpu > 0) tube(g, [[180,428],[180,400],[260,400],[260,385]], t, cur, spd, 7);
+
+  // 散熱器
+  const spin = fanAng;
+  const cool = S.cooler;
+  if(cool === 0){
+    drawFan(g, CPU.x+80, CPU.y-58, 24, spin*1.3, {blade:'#888'});
+  } else if(cool === 1){
+    g.strokeStyle = '#b87333'; g.lineWidth = 4; for(let k=0;k<3;k++){ g.beginPath(); g.moveTo(CPU.x+CPU.s/2, CPU.y-20+k*20); g.lineTo(380, CPU.y-30+k*30); g.stroke(); }
+    drawTower(g, 378, 115, 52, 160, t, spin);
+  } else {
+    const len = cool === 2 ? 220 : 320;
+    const color = cool === 4 ? '#00e5ff' : '#9aa3ad';
+    drawRadiator(g, 160, 74, len, 24, 0, spin);
+    g.fillStyle = '#222'; rr(g, CPU.x+30, CPU.y-CPU.s/2-26, 40, 22, 4); g.fill();
+    g.fillStyle = cool === 4 ? '#00e5ff' : '#4fc3f7'; g.fillRect(CPU.x+40, CPU.y-CPU.s/2-18, 20, 4);
+    tube(g, [[CPU.x+40, CPU.y-CPU.s/2-26],[CPU.x+40, 100],[220,100],[220,98]], t, color, 40, 8);
+    tube(g, [[CPU.x+60, CPU.y-CPU.s/2-26],[CPU.x+60, 104],[160+len-40,104],[160+len-40,98]], t, color, -40, 8);
+    if(cool === 4){
+      g.fillStyle = '#111'; rr(g, 400, 120, 34, 150, 8); g.fill(); g.strokeStyle = '#555'; g.stroke();
+      const lv = 150*0.75; g.fillStyle = 'rgba(0,229,255,.55)'; rr(g, 403, 120+150-lv, 28, lv-3, 6); g.fill();
+      for(let k=0;k<4;k++){ const by = 265 - ((t*40 + k*37) % 100); g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(412+k*4, by, 2, 0, TAU); g.fill(); }
+      tube(g, [[417,270],[417,300],[340,300],[340,318]], t, '#00e5ff', 40, 8);
+    }
+  }
+
+  // CPU
+  const charred = cpuBurning || (t - fx.cpuBurnAt < 2.5);
+  drawCPU(g, CPU.x, CPU.y, CPU.s, {cores: charred ? fx.oldCores : S.cores, util: paused && !charred ? 0.2 : M.util, throttle: M.thr < 1, burnt: charred, t, plus: !charred && S.cores < MAX_CORES, newIdx: fx.hl.cpu && t-fx.hl.cpu < 2.5 ? S.cores-1 : -1});
+  g.fillStyle = '#c8a040'; g.font = '11px Consolas,monospace'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillText(`${S.cores} CORES`, CPU.x, CPU.y+CPU.s/2+20);
+
+  // 時脈波形
+  g.fillStyle = '#120f05'; rr(g,100,250,120,58,6); g.fill(); g.strokeStyle = '#6a5520'; g.lineWidth = 1.5; g.stroke();
+  g.strokeStyle = M.thr < 1 ? '#ff4d4d' : '#ffd23f'; g.lineWidth = 2; g.beginPath();
+  const freq = clock()*M.thr;
+  for(let k=0;k<=100;k++){ const xx = 106+k*1.08, yy = 268 + Math.sin(k*0.09*freq*2 - t*freq*6)*10; k?g.lineTo(xx,yy):g.moveTo(xx,yy); }
+  g.stroke();
+  g.fillStyle = '#ffd23f'; g.font = 'bold 13px Consolas,monospace'; g.textAlign = 'center';
+  g.fillText(`${(clock()*M.thr).toFixed(2)} GHz`, 160, 300);
+
+  // 記憶體
+  drawRAM(g, 452, 125, 140, S.ram, t, {bottleneck: M.rawFull > M.ramCap});
+  g.fillStyle = '#666'; g.font = '11px Consolas,monospace'; g.textAlign = 'center';
+  g.fillText(SHOP.ram.list[S.ram].n, 494, 288);
+
+  // 顯示卡
+  const gpuCharred = gpuBurning;
+  drawGPU(g, 130, 322, gpuCharred ? fx.oldGpu : S.gpu, t, {load: 1-M.s, burnt: gpuCharred});
+
+  // 電源
+  drawPSU(g, 62, 432, S.psu, t, {over, burnt: psuBurning});
+
+  // 風扇
+  const slots = SHOP.case.list[tc].v;
+  for(let i=0;i<FAN_SLOTS.length;i++){
+    const [x,y] = FAN_SLOTS[i];
+    if(i < S.fans) drawFan(g, x, y, 30, spin + i*0.7, {dust: (1-S.dust)*1.1, blade: S.dust < 0.6 ? '#6a7a80' : '#4fc3f7'});
+    else if(i < slots) drawSlot(g, x, y, 30);
+  }
+
+  // 粒子
+  if(S.T > 95 && !paused) flames(CPU.x-CPU.s/2, CPU.y-CPU.s/2+10, CPU.s, 3 + Math.round((S.T-95)/3), 10 + (100-S.cpuHP)/8);
+  if(cpuBurning){ flames(CPU.x-CPU.s/2-10, CPU.y+CPU.s/2-10, CPU.s+20, 8, 22); if(Math.random()<0.4) smoke(CPU.x-40, CPU.y-60, 80, 1); }
+  else if(t - fx.cpuBurnAt < 7 && Math.random() < 0.3) smoke(CPU.x-40, CPU.y-60, 80, 1);
+  if(S.cpuHP < 60 && !cpuBurning && Math.random() < (60-S.cpuHP)/120) smoke(CPU.x-40, CPU.y-60, 80, 1);
+  if(over && !paused && Math.random() < 0.5) sparks(62+30+Math.random()*100, 432, 3);
+  if(S.psuHP < 35 && !paused) flames(70, 434, 140, 2, 8);
+  if(psuBurning){ flames(62, 436, 160, 8, 20); sparks(140, 432, 6); }
+  else if(t - fx.psuBurnAt < 6 && Math.random() < 0.3) smoke(80, 420, 120, 1);
+  if(gpuBurning){ flames(130, 330, GPU_LEN[fx.oldGpu||1], 6, 16); }
+
+  g.save();
+  for(let i=fx.parts.length-1;i>=0;i--){
+    const p = fx.parts[i]; p.life += dt;
+    if(p.life >= p.max){ fx.parts.splice(i,1); continue; }
+    p.x += p.vx*dt; p.y += p.vy*dt;
+    const k = p.life/p.max;
+    if(p.k === 'fire'){
+      g.globalCompositeOperation = 'lighter';
+      const r = p.s*(1-k*0.7);
+      const col = k < 0.25 ? '255,200,80' : k < 0.6 ? '255,110,20' : '200,30,10';
+      g.fillStyle = `rgba(${col},${(0.35*(1-k)).toFixed(2)})`;
+      g.beginPath(); g.arc(p.x,p.y,r,0,TAU); g.fill();
+    } else if(p.k === 'smoke'){
+      g.globalCompositeOperation = 'source-over';
+      g.fillStyle = `rgba(90,90,90,${(0.35*(1-k)).toFixed(2)})`;
+      g.beginPath(); g.arc(p.x,p.y,p.s*(1+k*2.5),0,TAU); g.fill();
+    } else {
+      p.vy += 300*dt;
+      g.globalCompositeOperation = 'lighter';
+      g.strokeStyle = `rgba(255,220,90,${(1-k).toFixed(2)})`; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(p.x,p.y); g.lineTo(p.x-p.vx*0.03,p.y-p.vy*0.03); g.stroke();
+    }
+  }
+  g.restore();
+
+  // 爆炸閃光
+  const flashAge = Math.min(t-fx.cpuBurnAt, t-fx.psuBurnAt);
+  if(flashAge < 0.35){ g.fillStyle = `rgba(255,220,180,${(0.6*(1-flashAge/0.35)).toFixed(2)})`; g.fillRect(0,0,RW,RH); }
+
+  // 剛買的零件閃一下
+  for(const [comp, at] of Object.entries(fx.hl)){
+    if(at === null) continue;
+    const age = t - at; if(age > 2.5){ delete fx.hl[comp]; continue; }
+    const h = comp === 'fans' ? null : HIT[comp] || (comp === 'case' ? {x:12,y:10,w:RW-24,h:RH-18} : null);
+    const a = (0.5+0.5*Math.sin(age*10))*(1-age/2.5);
+    g.strokeStyle = `rgba(61,220,132,${a.toFixed(2)})`; g.lineWidth = 3;
+    if(h) g.strokeRect(h.x-4,h.y-4,h.w+8,h.h+8);
+    else { const i = S.fans-1, [x,y] = FAN_SLOTS[i] || [0,0]; g.beginPath(); g.arc(x,y,36,0,TAU); g.stroke(); }
+  }
+  // 浮動文字
+  for(let i=fx.floats.length-1;i>=0;i--){
+    const f = fx.floats[i]; if(f.born === null) continue;
+    const age = t - f.born; if(age < 0) continue; if(age > 2){ fx.floats.splice(i,1); continue; }
+    const [x,y] = COMP_POS[f.comp] || [400,250];
+    g.globalAlpha = 1 - age/2;
+    g.fillStyle = f.color; g.font = 'bold 18px Consolas,"Microsoft JhengHei",monospace'; g.textAlign = 'center';
+    g.fillText(f.text, x, y - age*30);
+    g.globalAlpha = 1;
+  }
+
+  // 溫度數字
+  g.fillStyle = T > 95 ? '#ff4d4d' : T > 85 ? '#ffd23f' : '#3ddc84';
+  g.font = 'bold 22px Consolas,monospace'; g.textAlign = 'right';
+  g.fillText(`${Math.round(T)}°C`, 680, 470);
+
+  const fanSpeed = (2 + clamp((T-30)/10,0,6)) * (0.4+0.6*S.dust);
+  if(!paused) fanAng += dt*fanSpeed;
+}
+
+// 滑鼠提示
+function rigHit(e){
+  const r = rig.getBoundingClientRect();
+  const x = (e.clientX - r.left)/r.width*RW, y = (e.clientY - r.top)/r.height*RH;
+  for(const [k,h] of Object.entries(HIT)) if(x>=h.x && x<=h.x+h.w && y>=h.y && y<=h.y+h.h) return k;
+  return null;
+}
+function tipText(k){
+  switch(k){
+    case 'cpu': return `<b class="g">CPU</b> ${S.cores} 核<br>耐久 ${Math.round(S.cpuHP)}%<br><span class="d">點一下加核心</span>`;
+    case 'clock': return `<b class="y">時脈</b> ${clock().toFixed(2)}GHz${M.thr<1?'<br><span class="r">降頻中</span>':''}<br><span class="d">點一下超頻</span>`;
+    case 'cooler': return `<b class="c">散熱器</b> ${SHOP.cooler.list[S.cooler].n}<br><span class="d">點一下換更好的</span>`;
+    case 'ram': return `<b class="c">記憶體</b> ${SHOP.ram.list[S.ram].n}<br>算力上限 ${M.ramCap}${M.rawFull>M.ramCap?'<br><span class="r">不夠用</span>':''}`;
+    case 'gpu': return `<b class="c">顯示卡</b> ${SHOP.gpu.list[S.gpu].n}<br>渲染 x${SHOP.gpu.list[S.gpu].v}`;
+    case 'psu': return `<b class="y">電源</b> ${SHOP.psu.list[S.psu].n}<br>${Math.round(M.totW)}/${M.psuCap}W<br>耐久 ${Math.round(S.psuHP)}%`;
+    default: return `<b class="c">風扇</b> ${S.fans}/${SHOP.case.list[S.case].v}<br>效率 ${Math.round(S.dust*100)}%`;
+  }
+}
+rig.addEventListener('mousemove', e => {
+  const k = rigHit(e), tip = $('tip');
+  if(!k){ tip.style.display = 'none'; rig.style.cursor = 'default'; return; }
+  rig.style.cursor = 'pointer';
+  tip.innerHTML = tipText(k); tip.style.display = 'block';
+  tip.style.left = (e.clientX+14)+'px'; tip.style.top = (e.clientY+14)+'px';
+});
+rig.addEventListener('mouseleave', () => $('tip').style.display = 'none');
+rig.addEventListener('click', e => { const k = rigHit(e); if(k){ $('tip').style.display='none'; openShop(HIT[k].tab); } });
+
+// ===== 商店 =====
+const TABS = [['cpu','CPU'],['cool','散熱'],['psu','電源'],['ram','記憶體'],['gpu','顯示卡']];
+let shopOpen = false, curTab = 'cpu', cardDefs = [];
+function tierCard(key, comp){
+  const sh = SHOP[key], cur = sh.list[S[key]], nx = sh.list[S[key]+1];
+  return {
+    id:key, comp, title: sh.name,
+    from: cur.n, to: nx ? nx.n : null,
+    lines: nx ? [[sh.eff(cur),'d'],['→ '+sh.eff(nx),'g']] : [[sh.eff(cur),'d']],
+    ladder: [S[key], sh.list.length],
+    cost: nx ? nx.c : 0, max: !nx,
+    icon: (g,W,H,t) => drawIcon(key, g, W, H, t, nx ? S[key]+1 : S[key]),
+    buy: () => { S[key]++; log(`安裝 ${sh.name}：${nx.n}`, 'g'); floatText(comp, nx.n, '#3ddc84'); highlight(comp); },
+  };
+}
+function buildDefs(tab){
+  const c = clock();
+  if(tab === 'cpu'){
+    const addW = c*c*1.6;
+    const nextC = c+0.25, dW = S.cores*1.6*(nextC*nextC - c*c);
+    const defs = [
+      { id:'core', comp:'cpu', title:'加一顆核心', from:`${S.cores} 核`, to: S.cores<MAX_CORES ? `${S.cores+1} 核` : null,
+        lines:[[`算力 +${fmt(c*10)}`,'g'],[`耗電 +${addW.toFixed(1)}W，更熱`,'r']], ladder:[S.cores-2, MAX_CORES-1], cost: coreCost(), max: S.cores>=MAX_CORES,
+        icon:(g,W,H,t) => { g.save(); g.translate(W/2,H/2); const s=H*0.8/118; g.scale(s,s); drawCPU(g,0,0,118,{cores:Math.min(16,S.cores+1),util:0.8,t,newIdx:Math.min(15,S.cores)}); g.restore(); },
+        buy:() => { S.cores++; log(`核心 → ${S.cores}`, 'g'); floatText('cpu', `+1 核心`, '#3ddc84'); highlight('cpu'); } },
+      { id:'clock', comp:'clock', title:'超頻', from:`${c.toFixed(2)}GHz`, to: S.clockStep<MAX_CLOCK_STEP ? `${nextC.toFixed(2)}GHz` : null,
+        lines:[[`算力 +${fmt(S.cores*2.5)}`,'g'],[`耗電 +${dW.toFixed(1)}W，熱度照平方漲`,'r']], ladder:[S.clockStep, MAX_CLOCK_STEP+1], cost: clockCost(), max: S.clockStep>=MAX_CLOCK_STEP,
+        icon:(g,W,H,t) => drawIcon('clock', g, W, H, t, nextC),
+        buy:() => { S.clockStep++; log(`時脈 → ${clock().toFixed(2)}GHz`, 'g'); floatText('clock', `${clock().toFixed(2)}GHz`, '#ffd23f'); highlight('clock'); } },
+    ];
+    if(!S.wallBought) defs.push({ id:'wall', comp:'cpu', title:'解除溫度牆', from:'85°C 自動降頻', to:'不降頻',
+        lines:[['算力不再被降頻打折','g'],['但 95°C 以上會燒起來','r']], ladder:[0,2], cost: WALL_COST, max:false,
+        icon:(g,W,H,t) => drawIcon('wall', g, W, H, t),
+        buy:() => { S.wallBought = true; S.wallOff = true; log('溫度牆已解除，不會自動降頻了', 'y'); floatText('cpu', '溫度牆解除', '#ff4d4d'); highlight('cpu'); } });
+    return defs;
+  }
+  if(tab === 'cool'){
+    const slots = SHOP.case.list[S.case].v;
+    return [
+      tierCard('cooler','cooler'),
+      { id:'fan', comp:'fans', title:'加一顆風扇', from:`${S.fans} 顆`, to: S.fans<slots ? `${S.fans+1} 顆` : null,
+        lines: S.fans<slots ? [['散熱 +0.4','g'],['會積灰，要清','d']] : [['機殼滿了，先換大機殼','r']], ladder:[S.fans, slots+1], cost: fanCost(), max: S.fans>=slots, maxText: S.fans>=slots ? '機殼滿了' : null,
+        icon:(g,W,H,t) => drawFan(g, W/2, H/2, H*0.38, t*6, {}),
+        buy:() => { S.fans++; log(`風扇 → ${S.fans}`, 'g'); floatText('fans', '+1 風扇', '#4fc3f7'); highlight('fans'); } },
+      tierCard('case','case'),
+    ];
+  }
+  return [tierCard(tab, tab)];
+}
+function drawIcon(kind, g, W, H, t, tier){
+  g.save();
+  if(kind === 'psu'){ const s = Math.min(W/190, H/70); g.translate(W/2-80*s, H/2-23*s); g.scale(s,s); drawPSU(g,0,0,tier,t,{}); }
+  else if(kind === 'ram'){ g.translate(W/2-44, H*0.12); drawRAM(g,0,0,H*0.72,tier,t,{}); }
+  else if(kind === 'gpu'){ const L = GPU_LEN[tier] || 300, s = Math.min((W-30)/(L+20), H/90); g.translate(W/2-L*s/2, H/2-30*s); g.scale(s,s); drawGPU(g,0,0,tier,t,{load:0.8}); }
+  else if(kind === 'case'){
+    const n = SHOP.case.list[tier].v, cw = W*0.36, ch = H*0.8, x = W/2-cw/2, y = H*0.1;
+    if(tier === 3){ g.strokeStyle = '#666'; g.lineWidth = 3; g.strokeRect(x,y,cw,ch); }
+    else { g.fillStyle = '#151518'; g.fillRect(x,y,cw,ch); g.strokeStyle = tier >= 2 ? `hsl(${(t*40)%360},90%,55%)` : '#444'; g.lineWidth = 2; g.strokeRect(x,y,cw,ch); }
+    const cols = n > 6 ? 3 : 2, rows = Math.ceil(n/cols), r = Math.min(cw/cols, ch/rows)*0.38;
+    for(let i=0;i<n;i++){ const cx = x + cw*((i%cols)+0.5)/cols, cy = y + ch*(Math.floor(i/cols)+0.5)/rows; drawSlot(g,cx,cy,r); }
+  }
+  else if(kind === 'cooler'){
+    if(tier === 0) drawFan(g, W/2, H/2, H*0.36, t*5, {blade:'#888'});
+    else if(tier === 1){ drawTower(g, W/2-H*0.3, H*0.1, H*0.6, H*0.8, t, t*5); }
+    else { const nf = tier === 2 ? 2 : 3, w = Math.min(W*0.85, nf*H*0.45); drawRadiator(g, W/2-w/2, H*0.12, w, H*0.42, nf, t*5);
+      g.fillStyle='#222'; rr(g,W/2-18,H*0.68,36,22,4); g.fill(); g.fillStyle = tier===4?'#00e5ff':'#4fc3f7'; g.fillRect(W/2-10,H*0.68+9,20,4);
+      if(tier === 4){ g.fillStyle='#111'; rr(g,W*0.82,H*0.2,18,H*0.6,6); g.fill(); g.fillStyle='rgba(0,229,255,.6)'; g.fillRect(W*0.82+3,H*0.4,12,H*0.38); } }
+  }
+  else if(kind === 'clock'){
+    g.strokeStyle = '#ffd23f'; g.lineWidth = 2.5; g.beginPath();
+    for(let k=0;k<=W-20;k++){ const yy = H/2 + Math.sin(k*0.045*tier - t*tier*5)*H*0.28; k?g.lineTo(10+k,yy):g.moveTo(10,yy); }
+    g.stroke(); g.fillStyle = '#ffd23f'; g.font = `bold ${H*0.16}px Consolas,monospace`; g.textAlign='right'; g.fillText(tier.toFixed(2)+'GHz', W-8, H-8);
+  }
+  else if(kind === 'wall'){
+    const x = W/2, y = H*0.12, h = H*0.62;
+    g.strokeStyle = '#ddd'; g.lineWidth = 3; rr(g,x-8,y,16,h,8); g.stroke();
+    g.fillStyle = '#ff4d4d'; g.fillRect(x-4, y+h*(0.15+0.1*Math.sin(t*3)), 8, h*0.85); g.beginPath(); g.arc(x,y+h+8,13,0,TAU); g.fill();
+    g.strokeStyle = '#ff4d4d'; g.lineWidth = 4; g.beginPath(); g.moveTo(x-36,y+10); g.lineTo(x+36,y+h); g.stroke();
+  }
+  g.restore();
+}
+function ladderHtml(cur, total){
+  let s = '';
+  for(let i=0;i<total;i++) s += i <= cur ? '<span class="g">■</span>' : '<span class="d">□</span>';
+  return s;
+}
+function renderCards(){
+  $('tabs').innerHTML = TABS.map(([k,n]) => `<button data-tab="${k}" class="${k===curTab?'on':''}">${n}</button>`).join('');
+  [...$('tabs').children].forEach(b => b.onclick = () => { curTab = b.dataset.tab; renderCards(); });
+  cardDefs = buildDefs(curTab);
+  $('cards').innerHTML = cardDefs.map((d,i) => `
+    <div class="card ${d.max?'lock':''}" id="card${i}">
+      <canvas id="ic${i}" width="320" height="160"></canvas>
+      <div class="nm">${d.title}</div>
+      <div class="ft">${d.from} ${d.to ? `<span class="d">→</span> <span class="g">${d.to}</span>` : '<span class="d">已滿級</span>'}</div>
+      ${d.lines.map(([t,c]) => `<div class="ln ${c}">${t}</div>`).join('')}
+      <div class="ladder">${ladderHtml(d.ladder[0], d.ladder[1])}</div>
+      <button class="buy" id="buy${i}"></button>
+    </div>`).join('');
+  cardDefs.forEach((d,i) => $('buy'+i).onclick = () => doBuy(i));
+  updateCards();
+}
+function updateCards(){
+  $('shopMoney').textContent = '$'+fmt(S.money);
+  cardDefs.forEach((d,i) => {
+    const b = $('buy'+i); if(!b) return;
+    if(d.max){ b.textContent = d.maxText || '已滿級'; b.disabled = true; }
+    else { b.textContent = S.money >= d.cost ? `購買 $${fmt(d.cost)}` : `還差 $${fmt(d.cost - S.money)}`; b.disabled = S.money < d.cost; }
+  });
+}
+function doBuy(i){
+  const d = cardDefs[i];
+  if(!d || d.max || S.money < d.cost) return;
+  S.money -= d.cost; d.buy(); save();
+  const m = document.createElement('span'); m.className = 'minus'; m.textContent = '-$'+fmt(d.cost);
+  $('minusBox').appendChild(m); setTimeout(() => m.remove(), 1000);
+  const card = $('card'+i), st = document.createElement('div');
+  st.className = 'stamp'; st.innerHTML = '<span>已安裝</span>'; card.appendChild(st);
+  [...document.querySelectorAll('.buy')].forEach(b => b.disabled = true);
+  setTimeout(() => { if(shopOpen) renderCards(); }, 850);
+  updateUI();
+}
+function openShop(tab){
+  if(tab) curTab = tab;
+  shopOpen = true; $('shop').classList.add('show'); renderCards();
+}
+function closeShop(){
+  shopOpen = false; $('shop').classList.remove('show');
+  const t = now();
+  let k = 0; fx.floats.forEach(f => { if(f.born === null) f.born = t + (k++)*0.35; });
+  for(const k in fx.hl) if(fx.hl[k] === null) fx.hl[k] = t;
+}
+$('openShop').onclick = () => openShop();
+$('closeShop').onclick = closeShop;
+$('shop').addEventListener('click', e => { if(e.target === $('shop')) closeShop(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && shopOpen) closeShop(); });
+
+// ===== 主畫面控制 =====
+$('bDust').onclick = () => { const c = dustCost(); if(S.money < c || S.dust >= 0.99) return; S.money -= c; S.dust = 1; log('風扇清乾淨了', 'g'); floatText('fans','清潔完成','#4fc3f7'); highlight('fans'); save(); updateUI(); };
+$('bClockDn').onclick = () => { if(S.clockStep>0){ S.clockStep--; log(`降頻 → ${clock().toFixed(2)}GHz`); floatText('clock', `${clock().toFixed(2)}GHz`, '#4fc3f7'); save(); updateUI(); } };
+$('bWallT').onclick = () => { S.wallOff = !S.wallOff; log(S.wallOff ? '溫度牆：關' : '溫度牆：開', 'y'); save(); updateUI(); };
+$('split').value = S.split;
+$('split').oninput = e => { S.split = +e.target.value; updateUI(); };
+$('split').onchange = () => save();
+$('resetBtn').onclick = () => {
+  if(!confirm('確定要重新開始？所有進度都會清掉。')) return;
+  S = fresh(); saveOK = true; save(); $('split').value = S.split; renderLog(); updateUI();
+};
+
+function bar(id, pct, color){ const b = $(id); b.style.width = clamp(pct,0,100)+'%'; if(color) b.style.background = color; }
 function updateUI(){
-  const m = M, c = clock();
+  const m = M;
   $('money').textContent = '$'+fmt(S.money);
   $('income').textContent = '+$'+fmt(m.income||0)+'/s';
   $('ptime').textContent = mmss(S.playTime);
@@ -346,87 +860,56 @@ function updateUI(){
   $('splitB').textContent = (100-S.split)+'%';
   $('cTxt').textContent = fmt(m.C||0);
   $('rTxt').textContent = fmt(m.R||0);
+  $('caseName').textContent = SHOP.case.list[S.case].n;
 
-  // 螢幕資訊
   const t = RES[m.tier||0], nx = RES[(m.tier||0)+1];
-  $('resName').textContent = t.n;
+  $('resName').textContent = t.n; $('resName2').textContent = t.n+' '+t.fps+'fps';
   $('fpsTxt').textContent = t.fps+'fps';
   $('nextTxt').textContent = nx ? `下一級 ${nx.n}：渲染力 ${fmt(nx.need)}` : '最高畫質';
   $('holdRow').style.display = S.bestTier >= RES.length-1 ? 'flex' : 'none';
   bar('holdBar', S.hold/WIN_HOLD*100);
   $('holdTxt').textContent = `${Math.floor(Math.min(S.hold,WIN_HOLD))}/${WIN_HOLD}s`;
 
-  // 狀態
   const T = S.T, tCol = T>95 ? 'var(--r)' : T>85 ? 'var(--y)' : 'var(--g)';
   bar('tBar', (T-20)/90*100, tCol);
   $('tTxt').innerHTML = `<span style="color:${tCol}">${Math.round(T)}°C</span>${m.thr<1?' <span class="y">降頻</span>':''}`;
   bar('cpuBar', S.cpuHP, S.cpuHP<40?'var(--r)':S.cpuHP<75?'var(--y)':'var(--g)');
   $('cpuTxt').textContent = Math.round(S.cpuHP)+'%';
-  const wPct = (m.totW||0)/(m.psuCap||200)*100;
+  const wPct = m.totW/m.psuCap*100;
   bar('wBar', wPct, wPct>100?'var(--r)':wPct>85?'var(--y)':'var(--g)');
-  $('wTxt').innerHTML = `<span class="${wPct>100?'r':''}">${Math.round(m.totW||0)}/${m.psuCap||200}W</span>`;
+  $('wTxt').innerHTML = `<span class="${wPct>100?'r':''}">${Math.round(m.totW)}/${m.psuCap}W</span>`;
   bar('psuBar', S.psuHP, S.psuHP<40?'var(--r)':S.psuHP<75?'var(--y)':'var(--g)');
   $('psuTxt').textContent = Math.round(S.psuHP)+'%';
-  const ramFull = (m.rawFull||0) > (m.ramCap||60);
-  bar('ramBar', Math.min(m.rawFull||0, m.ramCap||60)/(m.ramCap||60)*100, ramFull?'var(--r)':'var(--c)');
-  $('ramTxt').innerHTML = `<span class="${ramFull?'r':''}">${fmt(m.rawFull||0)}/${m.ramCap||60}</span>`;
-  bar('dustBar', S.dust*100, S.dust<0.6?'var(--y)':'var(--c)');
-  $('dustTxt').textContent = Math.round(S.dust*100)+'%';
+  const ramFull = m.rawFull > m.ramCap;
+  bar('ramBar', Math.min(m.rawFull, m.ramCap)/m.ramCap*100, ramFull?'var(--r)':'var(--c)');
+  $('ramTxt').innerHTML = `<span class="${ramFull?'r':''}">${fmt(m.rawFull)}/${m.ramCap}</span>`;
 
   const w = [];
-  if(S.T > 95) w.push('<span class="r blink">過熱 CPU 受損中</span>');
+  if(S.T > 95) w.push('<span class="r blink">CPU 著火了</span>');
   else if(m.thr < 1) w.push('<span class="y">太熱 自動降頻</span>');
-  if((m.totW||0) > (m.psuCap||200)) w.push('<span class="r blink">電源超載</span>');
+  if(m.totW > m.psuCap) w.push('<span class="r blink">電源超載 冒火花</span>');
   if(ramFull) w.push('<span class="y">記憶體不夠 算力被卡住</span>');
-  if(S.wallOff) w.push('<span class="r">溫度牆關閉</span>');
+  if(S.dust < 0.6) w.push('<span class="y">風扇積灰</span>');
   $('warn').innerHTML = w.join(' / ');
 
-  // 升級
-  $('uCoreN').innerHTML = S.cores<MAX_CORES ? `核心 ${S.cores} <span class="d">→</span> ${S.cores+1}` : `核心 ${S.cores} <span class="d">MAX</span>`;
-  $('uCoreE').textContent = '算力 +，耗電 +，熱 +';
-  setBtn('bCore', S.cores<MAX_CORES ? '$'+fmt(coreCost()) : 'MAX', S.cores<MAX_CORES && S.money>=coreCost());
-  $('uClockN').innerHTML = S.clockStep<MAX_CLOCK_STEP ? `時脈 ${c.toFixed(2)} <span class="d">→</span> ${(c+0.25).toFixed(2)} GHz` : `時脈 ${c.toFixed(2)} GHz <span class="d">MAX</span>`;
-  $('uClockE').textContent = '算力 +，耗電和熱照平方漲；- 免費降頻';
-  setBtn('bClock', S.clockStep<MAX_CLOCK_STEP ? '$'+fmt(clockCost()) : 'MAX', S.clockStep<MAX_CLOCK_STEP && S.money>=clockCost());
+  const dc = dustCost();
+  $('bDust').textContent = `清灰 $${fmt(dc)}（${Math.round(S.dust*100)}%）`;
+  $('bDust').disabled = S.dust >= 0.99 || S.money < dc;
   $('bClockDn').disabled = S.clockStep === 0;
-  const slots = SHOP.case.list[S.case].v;
-  $('uFanN').innerHTML = S.fans<slots ? `風扇 ${S.fans} <span class="d">→</span> ${S.fans+1} <span class="d">(位 ${slots})</span>` : `風扇 ${S.fans} <span class="d">機殼滿了</span>`;
-  $('uFanE').textContent = '散熱 +，會積灰';
-  setBtn('bFan', S.fans<slots ? '$'+fmt(fanCost()) : '滿', S.fans<slots && S.money>=fanCost());
-  $('uDustN').innerHTML = `清灰 <span class="d">效率 ${Math.round(S.dust*100)}% → 100%</span>`;
-  $('uDustE').textContent = '風扇積灰會越吹越弱';
-  setBtn('bDust', '$'+fmt(dustCost()), S.dust<0.99 && S.money>=dustCost());
-
-  for(const k of Object.keys(SHOP)){
-    const sh = SHOP[k], cur = sh.list[S[k]], nx = sh.list[S[k]+1];
-    $('s_'+k+'N').innerHTML = nx ? `${sh.name} ${cur.n} <span class="d">→</span> <span class="g">${nx.n}</span>` : `${sh.name} ${cur.n} <span class="d">MAX</span>`;
-    $('s_'+k+'E').textContent = nx ? sh.eff(nx) : sh.eff(cur);
-    setBtn('b_'+k, nx ? '$'+fmt(nx.c) : 'MAX', !!nx && S.money>=nx.c);
-  }
-  if(!S.wallBought){
-    $('sWallN').innerHTML = '解除溫度牆';
-    $('sWallE').textContent = '不再自動降頻，熱了自己顧';
-    setBtn('bWall', '$'+fmt(WALL_COST), S.money>=WALL_COST);
-  } else {
-    $('sWallN').innerHTML = `溫度牆 ${S.wallOff?'<span class="r">關閉</span>':'<span class="g">開啟</span>'}`;
-    $('sWallE').textContent = S.wallOff ? '不降頻，但過熱會燒' : '太熱會自動降頻保護';
-    setBtn('bWall', S.wallOff ? '打開' : '關掉', true);
-  }
+  $('bWallT').style.display = S.wallBought ? '' : 'none';
+  $('bWallT').textContent = S.wallOff ? '溫度牆：關（按下打開）' : '溫度牆：開（按下關閉）';
+  if(shopOpen) updateCards();
 }
 
 // ===== 螢幕畫面 =====
 const screen = $('screen'), sctx = screen.getContext('2d');
 const off = document.createElement('canvas'), octx = off.getContext('2d');
 let sceneT = 0, lastFrame = 0, lastDraw = 0;
-function hash(i){ const x = Math.sin(i*127.1+11.7)*43758.5453; return x - Math.floor(x); }
 function mountain(u){ return 0.45 + 0.3*Math.sin(u*7.1) + 0.18*Math.sin(u*17.3+1.3) + 0.07*Math.sin(u*53.1+0.4); }
-
 function drawScene(g, W, H, t, lvl){
   const hz = H*0.62, lw = Math.max(1, H/240);
-  // 天空
   if(lvl < 3){ g.fillStyle = '#1a0633'; g.fillRect(0,0,W,hz); }
   else { const sk = g.createLinearGradient(0,0,0,hz); sk.addColorStop(0,'#04010c'); sk.addColorStop(.6,'#2a0845'); sk.addColorStop(1,'#6a1050'); g.fillStyle = sk; g.fillRect(0,0,W,hz); }
-  // 星星
   if(lvl >= 4){
     const n = lvl >= 7 ? 160 : 60;
     for(let i=0;i<n;i++){
@@ -436,7 +919,6 @@ function drawScene(g, W, H, t, lvl){
       g.fillRect(hash(i)*W, hash(i+99)*hz*0.75, s, s);
     }
   }
-  // 流星
   if(lvl >= 7){
     const p = (t*0.35) % 3;
     if(p < 1){
@@ -446,7 +928,6 @@ function drawScene(g, W, H, t, lvl){
       g.strokeStyle = gr; g.lineWidth = lw*1.5; g.beginPath(); g.moveTo(x,y); g.lineTo(x-W*0.08,y-hz*0.05); g.stroke();
     }
   }
-  // 太陽
   const sx = W/2, sy = hz - H*0.06, sr = H*0.24;
   if(lvl >= 5){
     const gl = g.createRadialGradient(sx,sy,sr*0.6,sx,sy,sr*1.9);
@@ -454,34 +935,28 @@ function drawScene(g, W, H, t, lvl){
     g.fillStyle = gl; g.fillRect(0,0,W,hz);
   }
   g.save(); g.beginPath(); g.rect(0,0,W,hz); g.clip();
-  g.beginPath(); g.arc(sx,sy,sr,0,Math.PI*2); g.clip();
+  g.beginPath(); g.arc(sx,sy,sr,0,TAU); g.clip();
   if(lvl < 2) g.fillStyle = '#ffb000';
   else { const sg = g.createLinearGradient(0,sy-sr,0,sy+sr); sg.addColorStop(0,'#ffe066'); sg.addColorStop(.55,'#ff7a3d'); sg.addColorStop(1,'#ff2d6f'); g.fillStyle = sg; }
   g.fillRect(sx-sr,sy-sr,sr*2,sr*2);
   if(lvl >= 2){
     g.fillStyle = lvl < 3 ? '#1a0633' : '#3a0a48';
     const n = 8, step = sr/n, shift = (t*step*0.6) % step;
-    for(let k=0;k<n;k++){
-      const yy = sy + k*step + shift;
-      g.fillRect(sx-sr, yy, sr*2, Math.max(1, step*0.12*(k+1)));
-    }
+    for(let k=0;k<n;k++) g.fillRect(sx-sr, sy + k*step + shift, sr*2, Math.max(1, step*0.12*(k+1)));
   }
   g.restore();
-  // 山
   const segs = lvl < 3 ? 10 : lvl < 5 ? 40 : 120;
   g.beginPath(); g.moveTo(0,hz);
-  for(let i=0;i<=segs;i++){ const u = i/segs; const d = Math.abs(u-0.5); const h = mountain(u)*H*0.2*(0.35+d*1.3); g.lineTo(u*W, hz-h); }
+  for(let i=0;i<=segs;i++){ const u = i/segs; const d = Math.abs(u-0.5); g.lineTo(u*W, hz - mountain(u)*H*0.2*(0.35+d*1.3)); }
   g.lineTo(W,hz); g.closePath();
   g.fillStyle = lvl < 3 ? '#0d0220' : '#14032c'; g.fill();
   if(lvl >= 5){ g.strokeStyle = 'rgba(255,79,216,.8)'; g.lineWidth = lw; g.stroke(); }
-  // 地面
   g.fillStyle = '#07010f'; g.fillRect(0,hz,W,H-hz);
   if(lvl >= 6){
     const rf = g.createLinearGradient(0,hz,0,H);
     rf.addColorStop(0,'rgba(255,90,120,.35)'); rf.addColorStop(1,'rgba(255,90,120,0)');
     g.fillStyle = rf; g.fillRect(sx-sr*1.1,hz,sr*2.2,H-hz);
   }
-  // 格線
   if(lvl >= 1){
     g.strokeStyle = lvl < 3 ? '#9a1fe0' : '#ff3fd0'; g.lineWidth = lw;
     if(lvl >= 8){ g.shadowColor = '#ff3fd0'; g.shadowBlur = lw*4; }
@@ -492,7 +967,6 @@ function drawScene(g, W, H, t, lvl){
     for(let j=-cols;j<=cols;j++){ g.moveTo(W/2 + j*W*0.02, hz); g.lineTo(W/2 + j*W*0.16, H); }
     g.stroke(); g.shadowBlur = 0;
   }
-  // 車
   if(lvl >= 7){
     const cx = W/2 + Math.sin(t*0.8)*W*0.09, cy = H*0.86, cw = W*0.09, ch = H*0.05;
     if(lvl >= 8){
@@ -504,45 +978,46 @@ function drawScene(g, W, H, t, lvl){
     g.fillStyle = '#ff2850'; g.fillRect(cx-cw*0.45,cy+ch*0.12,cw*0.18,ch*0.18); g.fillRect(cx+cw*0.27,cy+ch*0.12,cw*0.18,ch*0.18);
   }
 }
-
-function resizeScreen(){
+function resizeAll(){
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   screen.width = Math.round(screen.clientWidth*dpr);
   screen.height = Math.round(screen.width*9/16);
+  resizeRig();
   lastDraw = 0;
 }
-window.addEventListener('resize', resizeScreen);
+window.addEventListener('resize', resizeAll);
 
-function frame(now){
+let lastRigDraw = 0;
+function frame(ms){
   requestAnimationFrame(frame);
+  const t = ms/1000;
+  // 電腦圖 30fps
+  if(t - lastRigDraw >= 1/30 - 0.002){ lastRigDraw = t; drawRig(t); }
+  // 商店圖示
+  if(shopOpen) cardDefs.forEach((d,i) => { const c = $('ic'+i); if(!c) return; const g = c.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,c.width,c.height); d.icon(g, c.width, c.height, t); });
+  // 螢幕
   const tier = M.tier || 0, r = RES[tier];
-  const dt = lastFrame ? Math.min(0.1,(now-lastFrame)/1000) : 0; lastFrame = now;
-  sceneT += dt;
-  if(now - lastDraw < 1000/r.fps - 2) return;
-  lastDraw = now;
+  const dt = lastFrame ? Math.min(0.1,(ms-lastFrame)/1000) : 0; lastFrame = ms;
+  if(!paused) sceneT += dt;
+  if(ms - lastDraw < 1000/r.fps - 2) return;
+  lastDraw = ms;
   const ow = Math.max(16, Math.min(r.w, screen.width)), oh = Math.round(ow*9/16);
   if(off.width !== ow || off.height !== oh){ off.width = ow; off.height = oh; }
-  // 低畫質時畫面時間也一格一格跳
-  const st = Math.floor(sceneT*r.fps)/r.fps;
-  drawScene(octx, ow, oh, st, tier);
+  drawScene(octx, ow, oh, Math.floor(sceneT*r.fps)/r.fps, tier);
   sctx.imageSmoothingEnabled = tier >= 5;
   sctx.drawImage(off, 0, 0, screen.width, screen.height);
-  if(tier < 5){ // 低解析度的掃描線感
-    sctx.fillStyle = 'rgba(0,0,0,.18)';
-    for(let y=0;y<screen.height;y+=4) sctx.fillRect(0,y,screen.width,1);
-  }
+  if(tier < 5){ sctx.fillStyle = 'rgba(0,0,0,.18)'; for(let y=0;y<screen.height;y+=4) sctx.fillRect(0,y,screen.width,1); }
 }
 
 // ===== 主迴圈 =====
-buildUI();
 renderLog();
 if(!saveOK) log('讀取存檔失敗，這次不會自動存檔（舊存檔沒被動到）', 'r');
-if(S.logs.length === 0) log('開機。賺錢升級，讓畫面跑到 2K。', 'g');
-sim(0); updateUI(); resizeScreen(); requestAnimationFrame(frame);
+if(S.logs.length === 0) log('開機。點「商店」買零件，讓畫面跑到 2K。', 'g');
+sim(0); updateUI(); resizeAll(); requestAnimationFrame(frame);
 
 let lastTick = performance.now();
 setInterval(() => {
-  const now = performance.now(), dt = Math.min(1, (now-lastTick)/1000); lastTick = now;
+  const n = performance.now(), dt = Math.min(1, (n-lastTick)/1000); lastTick = n;
   if(paused) return;
   sim(dt); updateUI();
 }, 100);
