@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>燒機 BURN-IN</title>
+<style>
+:root{--bg:#0a0a0a;--panel:#101010;--line:#262626;--g:#3ddc84;--y:#ffd23f;--r:#ff4d4d;--c:#4fc3f7;--dim:#777;--txt:#ddd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Consolas,"Cascadia Mono","Courier New","Microsoft JhengHei",monospace;font-size:14px}
+.wrap{max-width:1120px;margin:0 auto;padding:12px}
+header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px}
+h1{font-size:20px;margin:0;color:var(--g);letter-spacing:3px}
+.stats{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
+.money{font-size:24px;color:var(--g)}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:880px){.grid{grid-template-columns:1.25fr 1fr}}
+.panel{border:1px solid var(--line);background:var(--panel);padding:10px;margin-bottom:10px}
+.panel h2{font-size:12px;color:var(--dim);margin:0 0 8px;font-weight:normal;letter-spacing:1px}
+canvas#screen{width:100%;aspect-ratio:16/9;display:block;background:#000;border:1px solid var(--line)}
+.scr-info{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13px}
+.row{display:flex;align-items:center;margin:5px 0;gap:8px}
+.bar{position:relative;height:10px;background:#1c1c1c;flex:1;overflow:visible}
+.bar>i{position:absolute;left:0;top:0;bottom:0;background:var(--g);transition:width .1s linear}
+.mark{position:absolute;top:-3px;bottom:-3px;width:2px}
+.lbl{width:64px;color:var(--dim);flex:none}
+.val{width:118px;text-align:right;flex:none}
+.g{color:var(--g)}.y{color:var(--y)}.r{color:var(--r)}.c{color:var(--c)}.d{color:var(--dim)}
+button{font:inherit;background:#181818;color:var(--txt);border:1px solid #333;padding:6px 10px;cursor:pointer;min-width:74px}
+button:hover:not(:disabled){border-color:var(--g);color:var(--g)}
+button:disabled{opacity:.35;cursor:not-allowed}
+button.sm{min-width:34px;padding:6px 8px}
+.up{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px dashed var(--line);padding:7px 0}
+.up:first-of-type{border-top:none}
+.up .eff{color:var(--dim);font-size:12px;margin-top:2px}
+.up .btns{display:flex;gap:4px;flex:none}
+#log{height:170px;overflow-y:auto;font-size:12px;line-height:1.55;white-space:pre-wrap}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.overlay.show{display:flex}
+.overlay .box{border:1px solid var(--r);padding:22px;max-width:440px;width:100%;background:#000;text-align:center}
+.overlay .big{font-size:30px;letter-spacing:4px;margin-bottom:10px}
+.overlay p{line-height:1.6;margin:6px 0}
+input[type=range]{width:100%;accent-color:var(--y)}
+.blink{animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:.25}}
+.foot{display:flex;justify-content:space-between;margin-top:4px}
+a.back{color:var(--dim);text-decoration:none;border:1px solid #333;padding:6px 12px}
+a.back:hover{color:var(--g);border-color:var(--g)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>燒機 BURN-IN</h1><div class="d" style="font-size:12px;margin-top:4px">目標：2K 畫面撐 60 秒</div></div>
+    <div class="stats">
+      <div><span class="money" id="money">$0</span> <span class="d" id="income">+$0/s</span></div>
+      <div class="d">時間 <span id="ptime">00:00</span></div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <h2>&gt; 螢幕輸出</h2>
+        <canvas id="screen"></canvas>
+        <div class="scr-info">
+          <span>解析度 <b class="y" id="resName">16x9</b> <span class="d" id="fpsTxt">4fps</span></span>
+          <span class="d" id="nextTxt"></span>
+        </div>
+        <div class="row" id="holdRow" style="display:none"><span class="lbl">2K 維持</span><div class="bar"><i id="holdBar" style="background:var(--y)"></i></div><span class="val y" id="holdTxt">0/60s</span></div>
+      </div>
+
+      <div class="panel">
+        <h2>&gt; 算力分配</h2>
+        <div class="row"><span class="g">接案賺錢 <b id="splitA">70%</b></span><span style="flex:1"></span><span class="c">渲染畫面 <b id="splitB">30%</b></span></div>
+        <input type="range" id="split" min="0" max="100" step="5" value="70">
+        <div class="row d" style="font-size:12px"><span>算力 <b class="g" id="cTxt">0</b></span><span style="flex:1"></span><span>渲染力 <b class="c" id="rTxt">0</b></span></div>
+      </div>
+
+      <div class="panel">
+        <h2>&gt; 系統狀態</h2>
+        <div class="row"><span class="lbl">溫度</span><div class="bar"><i id="tBar"></i><span class="mark" style="left:72.2%;background:var(--y)"></span><span class="mark" style="left:83.3%;background:var(--r)"></span></div><span class="val" id="tTxt">30°C</span></div>
+        <div class="row"><span class="lbl">CPU 耐久</span><div class="bar"><i id="cpuBar"></i></div><span class="val" id="cpuTxt">100%</span></div>
+        <div class="row"><span class="lbl">電源負載</span><div class="bar"><i id="wBar"></i></div><span class="val" id="wTxt">0/200W</span></div>
+        <div class="row"><span class="lbl">電源耐久</span><div class="bar"><i id="psuBar"></i></div><span class="val" id="psuTxt">100%</span></div>
+        <div class="row"><span class="lbl">記憶體</span><div class="bar"><i id="ramBar"></i></div><span class="val" id="ramTxt">0/60</span></div>
+        <div class="row"><span class="lbl">風扇效率</span><div class="bar"><i id="dustBar"></i></div><span class="val" id="dustTxt">100%</span></div>
+        <div id="warn" style="min-height:20px;margin-top:6px;font-size:13px"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h2>&gt; 升級</h2>
+        <div id="ups"></div>
+      </div>
+      <div class="panel">
+        <h2>&gt; 設備商店</h2>
+        <div id="shop"></div>
+      </div>
+      <div class="panel">
+        <h2>&gt; 紀錄</h2>
+        <div id="log"></div>
+      </div>
+      <div class="foot">
+        <a class="back" href="./index.html">返回</a>
+        <button id="resetBtn">重新開始</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"><div class="box" id="ovBox"></div></div>
+
+<script>
+// ===== 設定 =====
+const SAVE_KEY = 'burninSave_v1';
+const MAX_CORES = 16, MAX_CLOCK_STEP = 16;      // 時脈 1.00 ~ 5.00 GHz
+const WIN_HOLD = 60;
+const SHOP = {
+  psu:   { name:'電源',   list:[{n:'200W 雜牌',v:200,c:0},{n:'350W 銅牌',v:350,c:120},{n:'550W 銀牌',v:550,c:600},{n:'850W 金牌',v:850,c:2500},{n:'1200W 白金',v:1200,c:9000},{n:'1600W 鈦金',v:1600,c:25000}], eff:t=>`上限 ${t.v}W`},
+  cooler:{ name:'散熱器', list:[{n:'原廠散熱',v:1,c:0},{n:'塔扇',v:2.5,c:150},{n:'240 水冷',v:5,c:900},{n:'360 水冷',v:8,c:4000},{n:'分體水冷',v:13,c:15000}], eff:t=>`散熱力 ${t.v}`},
+  ram:   { name:'記憶體', list:[{n:'8GB',v:60,c:0},{n:'16GB',v:150,c:100},{n:'32GB',v:350,c:700},{n:'64GB',v:800,c:3500}], eff:t=>`算力上限 ${t.v}`},
+  gpu:   { name:'顯示卡', list:[{n:'內顯',v:1,w:0,c:0},{n:'入門卡',v:3,w:60,c:300},{n:'中階卡',v:6,w:150,c:2000},{n:'高階卡',v:12,w:280,c:8000},{n:'旗艦卡',v:24,w:420,c:30000}], eff:t=>`渲染 x${t.v}，吃電 ${t.w}W`},
+  case:  { name:'機殼',   list:[{n:'小機殼',v:2,c:0},{n:'中塔',v:4,c:80},{n:'全塔',v:8,c:800},{n:'開放架',v:12,c:5000}], eff:t=>`風扇位 ${t.v}`},
+};
+const WALL_COST = 1500;
+const RES = [
+  {n:'16x9',    w:16,  h:9,   fps:4,  need:0},
+  {n:'32x18',   w:32,  h:18,  fps:6,  need:15},
+  {n:'64x36',   w:64,  h:36,  fps:10, need:50},
+  {n:'128x72',  w:128, h:72,  fps:15, need:150},
+  {n:'256x144', w:256, h:144, fps:20, need:400},
+  {n:'480p',    w:854, h:480, fps:30, need:1000},
+  {n:'720p',    w:1280,h:720, fps:30, need:2200},
+  {n:'1080p',   w:1920,h:1080,fps:60, need:5000},
+  {n:'2K 1440p',w:2560,h:1440,fps:60, need:12000},
+];
+
+// ===== 狀態與存檔 =====
+function fresh(){
+  return {money:0,cores:2,clockStep:0,fans:1,psu:0,cooler:0,ram:0,gpu:0,case:0,
+    wallBought:false,wallOff:false,split:70,dust:1,cpuHP:100,psuHP:100,T:30,
+    bestTier:0,hold:0,won:false,playTime:0,burns:0,logs:[]};
+}
+let saveOK = true;
+function load(){
+  const raw = localStorage.getItem(SAVE_KEY);
+  if(!raw) return fresh();
+  try { return Object.assign(fresh(), JSON.parse(raw)); }
+  catch(e){ saveOK = false; return fresh(); }   // 讀檔失敗就不存，避免蓋掉原本的資料
+}
+function save(){ if(saveOK) localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }
+let S = load();
+
+// ===== 小工具 =====
+const $ = id => document.getElementById(id);
+const clock = () => 1 + S.clockStep*0.25;
+function fmt(n){
+  if(n < 10) return n.toFixed(1);
+  if(n < 10000) return Math.floor(n).toString();
+  if(n < 1e6) return (n/1000).toFixed(1)+'k';
+  return (n/1e6).toFixed(2)+'M';
+}
+const mmss = s => String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+function log(msg, cls='d'){
+  S.logs.push({t:mmss(S.playTime), m:msg, c:cls});
+  if(S.logs.length > 80) S.logs.shift();
+  renderLog();
+}
+function renderLog(){
+  const el = $('log');
+  el.innerHTML = S.logs.map(l => `<span class="d">[${l.t}]</span> <span class="${l.c}">${l.m}</span>`).join('\n');
+  el.scrollTop = el.scrollHeight;
+}
+
+// ===== 價格 =====
+const coreCost  = () => Math.round(15*Math.pow(1.55, S.cores-2));
+const clockCost = () => Math.round(12*Math.pow(1.42, S.clockStep));
+const fanCost   = () => Math.round(20*Math.pow(1.5, S.fans-1));
+const dustCost  = () => 5 + 3*S.fans;
+
+// ===== 模擬 =====
+let M = {};   // 這一刻算出來的數字，給畫面用
+const flags = {};
+function edge(key, on, msg, cls){ if(on && !flags[key]) log(msg, cls); flags[key] = on; }
+
+function sim(dt){
+  S.playTime += dt;
+  const c = clock();
+  const gpu = SHOP.gpu.list[S.gpu], psu = SHOP.psu.list[S.psu], ram = SHOP.ram.list[S.ram], cool = SHOP.cooler.list[S.cooler];
+  const s = S.split/100;
+
+  // 溫度牆：太熱自動降頻
+  let thr = 1;
+  if(!S.wallOff && S.T > 85) thr = Math.max(0.4, 1 - (S.T-85)/25);
+
+  const raw = S.cores * c * 10 * thr;
+  const cpuW = 15 + S.cores * c * c * 1.6 * thr;
+  const gpuW = gpu.w * (0.2 + 0.8*(1-s));
+  const totW = cpuW + gpuW;
+
+  // 電源超載：算力打折，電源受損
+  let brown = 1;
+  if(totW > psu.v){ brown = psu.v/totW; S.psuHP -= (totW/psu.v - 1) * 40 * dt; }
+  else S.psuHP = Math.min(100, S.psuHP + 1*dt);
+
+  const C = Math.min(raw, ram.v) * brown;
+  const income = C * s * 0.1;
+  const R = C * (1-s) * gpu.v;
+  S.money += income * dt;
+
+  // 溫度
+  const heat = cpuW + gpuW*0.5;
+  const coef = cool.v + S.fans * 0.4 * S.dust;
+  const Teq = 25 + heat/coef;
+  S.T += (Teq - S.T) * (1 - Math.exp(-dt/5));
+  if(S.T > 95) S.cpuHP -= (S.T-95) * 0.8 * dt;
+  else if(S.T < 80) S.cpuHP = Math.min(100, S.cpuHP + 0.3*dt);
+
+  // 灰塵
+  S.dust = Math.max(0.3, S.dust - 0.0025*dt);
+
+  // 解析度
+  let tier = 0;
+  for(let i=0;i<RES.length;i++) if(R >= RES[i].need) tier = i;
+  if(tier > S.bestTier){
+    for(let i=S.bestTier+1;i<=tier;i++){
+      const bonus = Math.round(RES[i].need*0.5);
+      S.money += bonus;
+      log(`解鎖解析度 ${RES[i].n}，獎金 $${fmt(bonus)}`, 'y');
+    }
+    S.bestTier = tier;
+    save();
+  }
+  if(tier === RES.length-1){
+    S.hold += dt;
+    if(S.hold >= WIN_HOLD && !S.won){ S.won = true; log('2K 撐過 60 秒，通關！', 'g'); save(); showWin(); }
+  } else S.hold = 0;
+
+  edge('throttle', thr < 1, `溫度 ${Math.round(S.T)}°C，開始降頻`, 'y');
+  edge('hot', S.T > 95, '過熱！CPU 正在受損', 'r');
+  edge('psuOver', totW > psu.v, `電源超載 ${Math.round(totW)}/${psu.v}W`, 'r');
+  edge('dusty', S.dust < 0.6, '風扇積灰了，記得清', 'y');
+
+  M = {c, raw, cpuW, gpuW, totW, psuCap:psu.v, C, income, R, tier, thr, ramCap:ram.v, rawFull:S.cores*c*10*thr};
+
+  if(S.cpuHP <= 0) burnCPU();
+  if(S.psuHP <= 0) burnPSU();
+}
+
+function burnCPU(){
+  const was = `${S.cores} 核 ${clock().toFixed(2)}GHz`;
+  S.cores = 2; S.clockStep = 0; S.cpuHP = 100; S.T = 40; S.burns++;
+  log(`CPU 燒毀（原本 ${was}），核心和時脈歸零`, 'r');
+  save();
+  showBurn('CPU 燒毀', `溫度太高太久，CPU 冒煙了。<br>核心回到 2 核、時脈回到 1.00GHz。<br><span class="d">其他設備還在。</span>`);
+}
+function burnPSU(){
+  const name = SHOP.psu.list[S.psu].n, wasBase = S.psu === 0;
+  S.psu = 0; S.psuHP = 100; S.burns++;
+  let extra = '';
+  if(S.gpu > 0 && Math.random() < 0.35){
+    extra = `<br><span class="r">${SHOP.gpu.list[S.gpu].n}也一起陪葬了。</span>`;
+    log(`顯示卡 ${SHOP.gpu.list[S.gpu].n} 被電源一起帶走`, 'r');
+    S.gpu = 0;
+  }
+  const after = wasBase ? '換了一顆新的 200W 雜牌' : '換回 200W 雜牌';
+  log(`電源 ${name} 燒毀，${after}`, 'r');
+  save();
+  showBurn('電源燒毀', `超載太久，${name} 爆了。<br>${after}。${extra}`);
+}
+
+// ===== 彈窗 =====
+let paused = false;
+function showBurn(title, body){
+  paused = true;
+  $('ovBox').style.borderColor = 'var(--r)';
+  $('ovBox').innerHTML = `<div class="big r blink">${title}</div><p>${body}</p><p class="d">累計燒毀 ${S.burns} 次</p><button id="ovOk">繼續</button>`;
+  $('overlay').classList.add('show');
+  $('ovOk').onclick = closeOverlay;
+}
+function showWin(){
+  paused = true;
+  $('ovBox').style.borderColor = 'var(--g)';
+  $('ovBox').innerHTML = `<div class="big g">通關</div><p>你的電腦跑出了穩定的 2K 畫面。</p>
+    <p>遊戲時間 <b class="y">${mmss(S.playTime)}</b><br>燒毀次數 <b class="r">${S.burns}</b><br>配置 ${S.cores} 核 ${clock().toFixed(2)}GHz / ${SHOP.gpu.list[S.gpu].n} / ${SHOP.cooler.list[S.cooler].n}</p>
+    <button id="ovOk">繼續玩</button>`;
+  $('overlay').classList.add('show');
+  $('ovOk').onclick = closeOverlay;
+}
+function closeOverlay(){ $('overlay').classList.remove('show'); paused = false; }
+
+// ===== 升級與商店 =====
+function buy(cost, fn){
+  if(S.money < cost) return;
+  S.money -= cost; fn(); save(); updateUI();
+}
+function upRow(id){
+  return `<div class="up"><div><div id="${id}N"></div><div class="eff" id="${id}E"></div></div><div class="btns" id="${id}B"></div></div>`;
+}
+function buildUI(){
+  $('ups').innerHTML = ['uCore','uClock','uFan','uDust'].map(upRow).join('');
+  $('shop').innerHTML = Object.keys(SHOP).map(k => upRow('s_'+k)).join('') + upRow('sWall');
+
+  $('uCoreB').innerHTML = `<button id="bCore"></button>`;
+  $('uClockB').innerHTML = `<button class="sm" id="bClockDn" title="降頻">-</button><button id="bClock"></button>`;
+  $('uFanB').innerHTML = `<button id="bFan"></button>`;
+  $('uDustB').innerHTML = `<button id="bDust"></button>`;
+  $('bCore').onclick = () => buy(coreCost(), () => { S.cores++; log(`核心 → ${S.cores}`); });
+  $('bClock').onclick = () => buy(clockCost(), () => { S.clockStep++; log(`時脈 → ${clock().toFixed(2)}GHz`); });
+  $('bClockDn').onclick = () => { if(S.clockStep>0){ S.clockStep--; log(`降頻 → ${clock().toFixed(2)}GHz`); save(); updateUI(); } };
+  $('bFan').onclick = () => buy(fanCost(), () => { S.fans++; log(`風扇 → ${S.fans}`); });
+  $('bDust').onclick = () => buy(dustCost(), () => { S.dust = 1; log('風扇清乾淨了', 'g'); });
+
+  for(const k of Object.keys(SHOP)){
+    $('s_'+k+'B').innerHTML = `<button id="b_${k}"></button>`;
+    $('b_'+k).onclick = () => {
+      const next = SHOP[k].list[S[k]+1]; if(!next) return;
+      buy(next.c, () => { S[k]++; log(`買了 ${SHOP[k].name}：${next.n}`, 'g'); });
+    };
+  }
+  $('sWallB').innerHTML = `<button id="bWall"></button>`;
+  $('bWall').onclick = () => {
+    if(!S.wallBought) buy(WALL_COST, () => { S.wallBought = true; S.wallOff = true; log('溫度牆已解除，不會自動降頻了', 'y'); });
+    else { S.wallOff = !S.wallOff; log(S.wallOff ? '溫度牆：關' : '溫度牆：開', 'y'); save(); updateUI(); }
+  };
+
+  $('split').value = S.split;
+  $('split').oninput = e => { S.split = +e.target.value; updateUI(); };
+  $('split').onchange = () => save();
+  $('resetBtn').onclick = () => {
+    if(!confirm('確定要重新開始？所有進度都會清掉。')) return;
+    S = fresh(); saveOK = true; save(); $('split').value = S.split; renderLog(); updateUI();
+  };
+}
+
+function setBtn(id, txt, enabled){ const b = $(id); b.textContent = txt; b.disabled = !enabled; }
+function bar(id, pct, color){ const b = $(id); b.style.width = Math.max(0,Math.min(100,pct))+'%'; if(color) b.style.background = color; }
+
+function updateUI(){
+  const m = M, c = clock();
+  $('money').textContent = '$'+fmt(S.money);
+  $('income').textContent = '+$'+fmt(m.income||0)+'/s';
+  $('ptime').textContent = mmss(S.playTime);
+  $('splitA').textContent = S.split+'%';
+  $('splitB').textContent = (100-S.split)+'%';
+  $('cTxt').textContent = fmt(m.C||0);
+  $('rTxt').textContent = fmt(m.R||0);
+
+  // 螢幕資訊
+  const t = RES[m.tier||0], nx = RES[(m.tier||0)+1];
+  $('resName').textContent = t.n;
+  $('fpsTxt').textContent = t.fps+'fps';
+  $('nextTxt').textContent = nx ? `下一級 ${nx.n}：渲染力 ${fmt(nx.need)}` : '最高畫質';
+  $('holdRow').style.display = S.bestTier >= RES.length-1 ? 'flex' : 'none';
+  bar('holdBar', S.hold/WIN_HOLD*100);
+  $('holdTxt').textContent = `${Math.floor(Math.min(S.hold,WIN_HOLD))}/${WIN_HOLD}s`;
+
+  // 狀態
+  const T = S.T, tCol = T>95 ? 'var(--r)' : T>85 ? 'var(--y)' : 'var(--g)';
+  bar('tBar', (T-20)/90*100, tCol);
+  $('tTxt').innerHTML = `<span style="color:${tCol}">${Math.round(T)}°C</span>${m.thr<1?' <span class="y">降頻</span>':''}`;
+  bar('cpuBar', S.cpuHP, S.cpuHP<40?'var(--r)':S.cpuHP<75?'var(--y)':'var(--g)');
+  $('cpuTxt').textContent = Math.round(S.cpuHP)+'%';
+  const wPct = (m.totW||0)/(m.psuCap||200)*100;
+  bar('wBar', wPct, wPct>100?'var(--r)':wPct>85?'var(--y)':'var(--g)');
+  $('wTxt').innerHTML = `<span class="${wPct>100?'r':''}">${Math.round(m.totW||0)}/${m.psuCap||200}W</span>`;
+  bar('psuBar', S.psuHP, S.psuHP<40?'var(--r)':S.psuHP<75?'var(--y)':'var(--g)');
+  $('psuTxt').textContent = Math.round(S.psuHP)+'%';
+  const ramFull = (m.rawFull||0) > (m.ramCap||60);
+  bar('ramBar', Math.min(m.rawFull||0, m.ramCap||60)/(m.ramCap||60)*100, ramFull?'var(--r)':'var(--c)');
+  $('ramTxt').innerHTML = `<span class="${ramFull?'r':''}">${fmt(m.rawFull||0)}/${m.ramCap||60}</span>`;
+  bar('dustBar', S.dust*100, S.dust<0.6?'var(--y)':'var(--c)');
+  $('dustTxt').textContent = Math.round(S.dust*100)+'%';
+
+  const w = [];
+  if(S.T > 95) w.push('<span class="r blink">過熱 CPU 受損中</span>');
+  else if(m.thr < 1) w.push('<span class="y">太熱 自動降頻</span>');
+  if((m.totW||0) > (m.psuCap||200)) w.push('<span class="r blink">電源超載</span>');
+  if(ramFull) w.push('<span class="y">記憶體不夠 算力被卡住</span>');
+  if(S.wallOff) w.push('<span class="r">溫度牆關閉</span>');
+  $('warn').innerHTML = w.join(' / ');
+
+  // 升級
+  $('uCoreN').innerHTML = S.cores<MAX_CORES ? `核心 ${S.cores} <span class="d">→</span> ${S.cores+1}` : `核心 ${S.cores} <span class="d">MAX</span>`;
+  $('uCoreE').textContent = '算力 +，耗電 +，熱 +';
+  setBtn('bCore', S.cores<MAX_CORES ? '$'+fmt(coreCost()) : 'MAX', S.cores<MAX_CORES && S.money>=coreCost());
+  $('uClockN').innerHTML = S.clockStep<MAX_CLOCK_STEP ? `時脈 ${c.toFixed(2)} <span class="d">→</span> ${(c+0.25).toFixed(2)} GHz` : `時脈 ${c.toFixed(2)} GHz <span class="d">MAX</span>`;
+  $('uClockE').textContent = '算力 +，耗電和熱照平方漲；- 免費降頻';
+  setBtn('bClock', S.clockStep<MAX_CLOCK_STEP ? '$'+fmt(clockCost()) : 'MAX', S.clockStep<MAX_CLOCK_STEP && S.money>=clockCost());
+  $('bClockDn').disabled = S.clockStep === 0;
+  const slots = SHOP.case.list[S.case].v;
+  $('uFanN').innerHTML = S.fans<slots ? `風扇 ${S.fans} <span class="d">→</span> ${S.fans+1} <span class="d">(位 ${slots})</span>` : `風扇 ${S.fans} <span class="d">機殼滿了</span>`;
+  $('uFanE').textContent = '散熱 +，會積灰';
+  setBtn('bFan', S.fans<slots ? '$'+fmt(fanCost()) : '滿', S.fans<slots && S.money>=fanCost());
+  $('uDustN').innerHTML = `清灰 <span class="d">效率 ${Math.round(S.dust*100)}% → 100%</span>`;
+  $('uDustE').textContent = '風扇積灰會越吹越弱';
+  setBtn('bDust', '$'+fmt(dustCost()), S.dust<0.99 && S.money>=dustCost());
+
+  for(const k of Object.keys(SHOP)){
+    const sh = SHOP[k], cur = sh.list[S[k]], nx = sh.list[S[k]+1];
+    $('s_'+k+'N').innerHTML = nx ? `${sh.name} ${cur.n} <span class="d">→</span> <span class="g">${nx.n}</span>` : `${sh.name} ${cur.n} <span class="d">MAX</span>`;
+    $('s_'+k+'E').textContent = nx ? sh.eff(nx) : sh.eff(cur);
+    setBtn('b_'+k, nx ? '$'+fmt(nx.c) : 'MAX', !!nx && S.money>=nx.c);
+  }
+  if(!S.wallBought){
+    $('sWallN').innerHTML = '解除溫度牆';
+    $('sWallE').textContent = '不再自動降頻，熱了自己顧';
+    setBtn('bWall', '$'+fmt(WALL_COST), S.money>=WALL_COST);
+  } else {
+    $('sWallN').innerHTML = `溫度牆 ${S.wallOff?'<span class="r">關閉</span>':'<span class="g">開啟</span>'}`;
+    $('sWallE').textContent = S.wallOff ? '不降頻，但過熱會燒' : '太熱會自動降頻保護';
+    setBtn('bWall', S.wallOff ? '打開' : '關掉', true);
+  }
+}
+
+// ===== 螢幕畫面 =====
+const screen = $('screen'), sctx = screen.getContext('2d');
+const off = document.createElement('canvas'), octx = off.getContext('2d');
+let sceneT = 0, lastFrame = 0, lastDraw = 0;
+function hash(i){ const x = Math.sin(i*127.1+11.7)*43758.5453; return x - Math.floor(x); }
+function mountain(u){ return 0.45 + 0.3*Math.sin(u*7.1) + 0.18*Math.sin(u*17.3+1.3) + 0.07*Math.sin(u*53.1+0.4); }
+
+function drawScene(g, W, H, t, lvl){
+  const hz = H*0.62, lw = Math.max(1, H/240);
+  // 天空
+  if(lvl < 3){ g.fillStyle = '#1a0633'; g.fillRect(0,0,W,hz); }
+  else { const sk = g.createLinearGradient(0,0,0,hz); sk.addColorStop(0,'#04010c'); sk.addColorStop(.6,'#2a0845'); sk.addColorStop(1,'#6a1050'); g.fillStyle = sk; g.fillRect(0,0,W,hz); }
+  // 星星
+  if(lvl >= 4){
+    const n = lvl >= 7 ? 160 : 60;
+    for(let i=0;i<n;i++){
+      const a = 0.35 + 0.65*Math.abs(Math.sin(t*(0.5+hash(i+7)*2)+i));
+      g.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
+      const s = Math.max(1, H/500) * (hash(i+3) > 0.92 ? 2 : 1);
+      g.fillRect(hash(i)*W, hash(i+99)*hz*0.75, s, s);
+    }
+  }
+  // 流星
+  if(lvl >= 7){
+    const p = (t*0.35) % 3;
+    if(p < 1){
+      const x = W*(0.15+0.5*p), y = hz*(0.1+0.25*p);
+      const gr = g.createLinearGradient(x,y,x-W*0.08,y-hz*0.05);
+      gr.addColorStop(0,'rgba(255,255,255,.9)'); gr.addColorStop(1,'rgba(255,255,255,0)');
+      g.strokeStyle = gr; g.lineWidth = lw*1.5; g.beginPath(); g.moveTo(x,y); g.lineTo(x-W*0.08,y-hz*0.05); g.stroke();
+    }
+  }
+  // 太陽
+  const sx = W/2, sy = hz - H*0.06, sr = H*0.24;
+  if(lvl >= 5){
+    const gl = g.createRadialGradient(sx,sy,sr*0.6,sx,sy,sr*1.9);
+    gl.addColorStop(0,'rgba(255,80,140,.35)'); gl.addColorStop(1,'rgba(255,80,140,0)');
+    g.fillStyle = gl; g.fillRect(0,0,W,hz);
+  }
+  g.save(); g.beginPath(); g.rect(0,0,W,hz); g.clip();
+  g.beginPath(); g.arc(sx,sy,sr,0,Math.PI*2); g.clip();
+  if(lvl < 2) g.fillStyle = '#ffb000';
+  else { const sg = g.createLinearGradient(0,sy-sr,0,sy+sr); sg.addColorStop(0,'#ffe066'); sg.addColorStop(.55,'#ff7a3d'); sg.addColorStop(1,'#ff2d6f'); g.fillStyle = sg; }
+  g.fillRect(sx-sr,sy-sr,sr*2,sr*2);
+  if(lvl >= 2){
+    g.fillStyle = lvl < 3 ? '#1a0633' : '#3a0a48';
+    const n = 8, step = sr/n, shift = (t*step*0.6) % step;
+    for(let k=0;k<n;k++){
+      const yy = sy + k*step + shift;
+      g.fillRect(sx-sr, yy, sr*2, Math.max(1, step*0.12*(k+1)));
+    }
+  }
+  g.restore();
+  // 山
+  const segs = lvl < 3 ? 10 : lvl < 5 ? 40 : 120;
+  g.beginPath(); g.moveTo(0,hz);
+  for(let i=0;i<=segs;i++){ const u = i/segs; const d = Math.abs(u-0.5); const h = mountain(u)*H*0.2*(0.35+d*1.3); g.lineTo(u*W, hz-h); }
+  g.lineTo(W,hz); g.closePath();
+  g.fillStyle = lvl < 3 ? '#0d0220' : '#14032c'; g.fill();
+  if(lvl >= 5){ g.strokeStyle = 'rgba(255,79,216,.8)'; g.lineWidth = lw; g.stroke(); }
+  // 地面
+  g.fillStyle = '#07010f'; g.fillRect(0,hz,W,H-hz);
+  if(lvl >= 6){
+    const rf = g.createLinearGradient(0,hz,0,H);
+    rf.addColorStop(0,'rgba(255,90,120,.35)'); rf.addColorStop(1,'rgba(255,90,120,0)');
+    g.fillStyle = rf; g.fillRect(sx-sr*1.1,hz,sr*2.2,H-hz);
+  }
+  // 格線
+  if(lvl >= 1){
+    g.strokeStyle = lvl < 3 ? '#9a1fe0' : '#ff3fd0'; g.lineWidth = lw;
+    if(lvl >= 8){ g.shadowColor = '#ff3fd0'; g.shadowBlur = lw*4; }
+    const rows = lvl < 3 ? 5 : 12, fr = (t*0.6) % 1;
+    g.beginPath();
+    for(let i=0;i<rows;i++){ const p = (i+fr)/rows; const y = hz + (H-hz)*p*p; g.moveTo(0,y); g.lineTo(W,y); }
+    const cols = lvl < 3 ? 6 : 14;
+    for(let j=-cols;j<=cols;j++){ g.moveTo(W/2 + j*W*0.02, hz); g.lineTo(W/2 + j*W*0.16, H); }
+    g.stroke(); g.shadowBlur = 0;
+  }
+  // 車
+  if(lvl >= 7){
+    const cx = W/2 + Math.sin(t*0.8)*W*0.09, cy = H*0.86, cw = W*0.09, ch = H*0.05;
+    if(lvl >= 8){
+      for(let k=1;k<=6;k++){ g.fillStyle = `rgba(255,40,80,${(0.25/k).toFixed(3)})`; const tx = W/2 + Math.sin((t-k*0.06)*0.8)*W*0.09; g.fillRect(tx-cw*0.45, cy+ch*0.2+k*H*0.012, cw*0.9, ch*0.25); }
+    }
+    g.fillStyle = '#0b0b18'; g.beginPath();
+    g.moveTo(cx-cw/2,cy+ch/2); g.lineTo(cx-cw*0.38,cy-ch*0.1); g.lineTo(cx-cw*0.22,cy-ch/2); g.lineTo(cx+cw*0.22,cy-ch/2); g.lineTo(cx+cw*0.38,cy-ch*0.1); g.lineTo(cx+cw/2,cy+ch/2); g.closePath(); g.fill();
+    g.strokeStyle = '#4fc3f7'; g.lineWidth = lw; g.stroke();
+    g.fillStyle = '#ff2850'; g.fillRect(cx-cw*0.45,cy+ch*0.12,cw*0.18,ch*0.18); g.fillRect(cx+cw*0.27,cy+ch*0.12,cw*0.18,ch*0.18);
+  }
+}
+
+function resizeScreen(){
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  screen.width = Math.round(screen.clientWidth*dpr);
+  screen.height = Math.round(screen.width*9/16);
+  lastDraw = 0;
+}
+window.addEventListener('resize', resizeScreen);
+
+function frame(now){
+  requestAnimationFrame(frame);
+  const tier = M.tier || 0, r = RES[tier];
+  const dt = lastFrame ? Math.min(0.1,(now-lastFrame)/1000) : 0; lastFrame = now;
+  sceneT += dt;
+  if(now - lastDraw < 1000/r.fps - 2) return;
+  lastDraw = now;
+  const ow = Math.max(16, Math.min(r.w, screen.width)), oh = Math.round(ow*9/16);
+  if(off.width !== ow || off.height !== oh){ off.width = ow; off.height = oh; }
+  // 低畫質時畫面時間也一格一格跳
+  const st = Math.floor(sceneT*r.fps)/r.fps;
+  drawScene(octx, ow, oh, st, tier);
+  sctx.imageSmoothingEnabled = tier >= 5;
+  sctx.drawImage(off, 0, 0, screen.width, screen.height);
+  if(tier < 5){ // 低解析度的掃描線感
+    sctx.fillStyle = 'rgba(0,0,0,.18)';
+    for(let y=0;y<screen.height;y+=4) sctx.fillRect(0,y,screen.width,1);
+  }
+}
+
+// ===== 主迴圈 =====
+buildUI();
+renderLog();
+if(!saveOK) log('讀取存檔失敗，這次不會自動存檔（舊存檔沒被動到）', 'r');
+if(S.logs.length === 0) log('開機。賺錢升級，讓畫面跑到 2K。', 'g');
+sim(0); updateUI(); resizeScreen(); requestAnimationFrame(frame);
+
+let lastTick = performance.now();
+setInterval(() => {
+  const now = performance.now(), dt = Math.min(1, (now-lastTick)/1000); lastTick = now;
+  if(paused) return;
+  sim(dt); updateUI();
+}, 100);
+setInterval(save, 5000);
+window.addEventListener('pagehide', save);
+</script>
+</body>
+</html>
