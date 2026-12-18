@@ -78,7 +78,7 @@ a.back:hover{color:var(--g);border-color:var(--g)}
 @keyframes stamp{0%{opacity:0;transform:scale(1.6)}20%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 .rigwrap{position:relative}
 #rig{touch-action:none}
-#banner{position:absolute;left:34%;right:14px;top:56px;text-align:right;line-height:1.3;pointer-events:none;font-size:15px;letter-spacing:1px}
+#banner{position:absolute;left:34%;right:14px;top:30%;text-align:right;line-height:1.3;pointer-events:none;font-size:15px;letter-spacing:1px}
 #banner span{background:rgba(0,0,0,.75);padding:4px 12px;border:1px solid currentColor}
 .tray{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .tool{display:flex;align-items:center;gap:6px;border:1px solid #333;background:#141414;padding:4px 10px 4px 4px;cursor:grab;user-select:none;touch-action:none;font-size:13px}
@@ -99,6 +99,25 @@ a.back:hover{color:var(--g);border-color:var(--g)}
 #tut .tx{line-height:1.65}
 #tut .ok{color:var(--g);margin-top:6px;min-height:18px}
 #tut .tb{display:flex;justify-content:space-between;margin-top:10px;gap:6px}
+.guide{position:fixed;pointer-events:none;z-index:9990}
+.guide .ring{position:absolute;inset:-8px;
+  background:linear-gradient(90deg,#ffd23f 50%,transparent 0) repeat-x top left/18px 4px,
+             linear-gradient(90deg,#ffd23f 50%,transparent 0) repeat-x bottom left/18px 4px,
+             linear-gradient(0deg,#ffd23f 50%,transparent 0) repeat-y top left/4px 18px,
+             linear-gradient(0deg,#ffd23f 50%,transparent 0) repeat-y top right/4px 18px;
+  animation:ants .45s linear infinite, gpulse 1s ease-in-out infinite;
+  box-shadow:0 0 16px rgba(255,210,63,.7), inset 0 0 16px rgba(255,210,63,.35)}
+@keyframes ants{to{background-position:18px 0,-18px 100%,0 -18px,100% 18px}}
+@keyframes gpulse{50%{box-shadow:0 0 30px rgba(255,210,63,1), inset 0 0 22px rgba(255,210,63,.55)}}
+.guide .tag{position:absolute;left:50%;white-space:nowrap;background:#ffd23f;color:#000;font:bold 15px Consolas,"Microsoft JhengHei",monospace;padding:4px 10px;transform:translateX(-50%);animation:gbob .6s ease-in-out infinite alternate}
+.guide .tag::after{content:"";position:absolute;left:50%;margin-left:-9px;border:9px solid transparent}
+.guide .tag.up{bottom:calc(100% + 22px)} .guide .tag.up::after{top:100%;border-top-color:#ffd23f}
+.guide .tag.dn{top:calc(100% + 22px)} .guide .tag.dn::after{bottom:100%;border-bottom-color:#ffd23f}
+@keyframes gbob{to{transform:translate(-50%,-8px)}}
+.guide .tag.dn{animation-name:gbobd} @keyframes gbobd{to{transform:translate(-50%,8px)}}
+.gtrail{position:fixed;pointer-events:none;z-index:9989;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#ffd23f;box-shadow:0 0 18px #ffd23f}
+#tut.top{top:64px;bottom:auto}
+#tut.side{left:auto;right:12px;transform:none;width:min(420px,calc(100% - 24px))}
 #tut .tl{opacity:0;animation:tin .7s ease-out forwards}
 @keyframes tin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 </style>
@@ -411,7 +430,7 @@ const env = freshEnv();
 function startEvent(k){
   if(k === 'rain'){ env.weather = 'rain'; env.t = 25; env.rainGrace = 5; log('下雨了！把防水布拖到電腦上', 'c'); }
   if(k === 'heat'){ env.weather = 'heat'; env.t = 30; log('熱浪來了，室溫飆高，拿電風扇來吹', 'y'); }
-  if(k === 'cat'){ env.cat = true; env.catT = 45; log('貓跳上機殼，擋住風扇了', 'y'); }
+  if(k === 'cat'){ env.cat = true; env.catT = 45; env.catX = 700; env.catDir = -1; env.catSit = 0; log('貓跳上機殼，擋住風扇了', 'y'); }
   if(k === 'gremlin'){ env.gremlin = {x:830, hp:6, state:'walk', prev:'walk', t:0, speed: sandbox ? 36 : 45}; log('搗蛋鬼來了！他要去拔插頭', 'r'); }
 }
 function envTick(dt){
@@ -423,7 +442,16 @@ function envTick(dt){
     }
   }
   if(env.rainGrace > 0) env.rainGrace -= dt;
-  if(env.cat){ env.catT -= dt; if(env.catT <= 0){ env.cat = false; log('貓自己跑走了', 'd'); } }
+  if(env.cat){
+    env.catT -= dt; if(env.catT <= 0){ env.cat = false; log('貓自己跑走了', 'd'); }
+    if(env.catSit > 0) env.catSit -= dt;
+    else {
+      env.catX += env.catDir * 85 * dt;
+      if(env.catX < 130){ env.catX = 130; env.catDir = 1; }
+      if(env.catX > 680){ env.catX = 680; env.catDir = -1; }
+      if(Math.random() < dt*0.35){ env.catSit = 0.8 + Math.random()*1.4; if(Math.random() < 0.5) env.catDir *= -1; }
+    }
+  }
   const gr = env.gremlin;
   if(gr){
     gr.t += dt;
@@ -533,8 +561,8 @@ function drawDeskFan(g,x,y,r,t){
   g.fillStyle = '#333'; g.fillRect(x-4,y,8,r*1.4); g.fillRect(x-r*0.6,y+r*1.4,r*1.2,6);
   drawFan(g,x,y,r,t*14,{blade:'#cfe8ff',ring:'#888'});
 }
-function drawCat(g,x,y,s,t){
-  g.save(); g.translate(x,y); g.scale(s,s);
+function drawCat(g,x,y,s,t,dir=-1){
+  g.save(); g.translate(x,y); g.scale(dir > 0 ? -s : s, s);
   g.strokeStyle = '#d9822b'; g.lineWidth = 7; g.lineCap = 'round';
   g.beginPath(); g.moveTo(38,18); g.quadraticCurveTo(70,10+Math.sin(t*3)*12,62,-22+Math.sin(t*3)*8); g.stroke();
   g.fillStyle = '#d9822b';
@@ -555,7 +583,7 @@ function drawToolIcon(item, g, W, H, t){
   g.clearRect(0,0,W,H);
   if(item === 'tarp' || item === 'tarpOff') drawTarp(g, 8, 10, W-16, H-20, t, false);
   else if(item === 'efan') drawDeskFan(g, W/2, H*0.38, H*0.3, t);
-  else if(item === 'cat') drawCat(g, W/2+8, H/2+4, 0.9, t);
+  else if(item === 'cat') drawCat(g, W/2+8, H/2+4, Math.min(1.4, H/60), t);
 }
 
 // ===== 拖拉 =====
@@ -589,7 +617,7 @@ function animateDrag(item){
     const r = rig.getBoundingClientRect();
     let from, to;
     if(item === 'tarp' || item === 'efan'){ const b = $('tool_'+item).getBoundingClientRect(); from = [b.left+30, b.top+20]; to = [r.left+r.width*0.5, r.top+r.height*0.45]; }
-    else { const p = item === 'cat' ? [310/RW, 40/RH] : [0.5, 0.45]; from = [r.left+r.width*p[0], r.top+r.height*p[1]]; to = [r.right+80, r.top-40]; }
+    else { const p = item === 'cat' ? [env.catX/RW, 40/RH] : [0.5, 0.45]; from = [r.left+r.width*p[0], r.top+r.height*p[1]]; to = [r.right+80, r.top-40]; }
     const gh = makeGhost(item); gh.style.left = from[0]+'px'; gh.style.top = from[1]+'px';
     if(item === 'cat' || item === 'tarpOff') drag = {item, gh, ai:true};
     const t0 = performance.now();
@@ -939,12 +967,16 @@ function drawRig(t){
       if(env.rainGrace <= 0 && Math.random() < 0.25) sparks(100+Math.random()*120, 432, 2);
     }
   }
-  if(env.cat && lifted !== 'cat') drawCat(g, 310, 40, 1, t);
+  if(env.cat && lifted !== 'cat'){
+    const walking = env.catSit <= 0, bob = walking ? Math.abs(Math.sin(t*12))*4 : 0;
+    if(walking){ g.fillStyle = '#d9822b'; for(let k=0;k<4;k++){ const ph = Math.sin(t*12 + k*1.6)*8; g.fillRect(env.catX + (k<2?-30:12)*(env.catDir>0?-1:1)*1.5 + ph, 86, 7, 12); } }
+    drawCat(g, env.catX, 40 - bob, 1.5, t, env.catDir);
+  }
   if(env.gremlin) drawGremlin(g, env.gremlin, t);
   if(env.unplugged){ g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(12,10,RW-24,RH-18); drawOutlet(g, t); if(env.gremlin) drawGremlin(g, env.gremlin, t); }
 
   // 教學框
-  if(fx.tutRect){
+  if(false && fx.tutRect){
     const h = fx.tutRect, a = 0.5+0.5*Math.sin(t*6);
     g.save(); g.setLineDash([8,6]); g.strokeStyle = `rgba(255,210,63,${a.toFixed(2)})`; g.lineWidth = 3;
     g.strokeRect(h.x-6,h.y-6,h.w+12,h.h+12); g.restore();
@@ -1003,7 +1035,7 @@ rig.addEventListener('pointerdown', e => {
   const gr = env.gremlin;
   if(gr && Math.abs(x - gr.x) < 48 && y > 395){ e.preventDefault(); justDragged = performance.now(); hitGremlin(); return; }
   if(env.unplugged && x > OUTLET.x-14 && x < 330 && y > 410){ e.preventDefault(); justDragged = performance.now(); reboot(); return; }
-  if(env.cat && x > 230 && x < 400 && y < 95) return startDrag('cat', e);
+  if(env.cat && Math.abs(x - env.catX) < 80 && y < 110) return startDrag('cat', e);
   if(env.cover) return startDrag('tarpOff', e);
 });
 rig.addEventListener('click', e => {
@@ -1577,35 +1609,103 @@ function tutBase(o = {}, ts = 1){
 const STEPS = [
   {t:'認識你的電腦', x:'這是一台練習用的電腦，怎麼玩都不會影響你的進度。<br>中間是 CPU，綠色格子是核心。<br>左邊是時脈，右邊是記憶體，下面是顯示卡和電源，四周是風扇。<br>滑鼠移到零件上可以看說明。', hl:['rig'], setup:()=>tutBase()},
   {t:'目標', x:'右邊是螢幕。<br>電腦越強，畫面從模糊色塊變得越清楚。<br>跑到 <b class="y">2K</b> 並撐 60 秒就通關。', hl:['screen'], setup:()=>tutBase()},
-  {t:'賺錢', x:'滑桿決定算力拿去<b class="g">接案賺錢</b>還是<b class="c">渲染畫面</b>。<br>拉一下試試看。', hl:['split'], setup:()=>tutBase(), check:()=>S.split !== 70},
-  {t:'買東西', x:'給你 $100。<br>按右上角的<b class="g">商店</b>，在 CPU 分頁買一顆核心。', hl:['openShop'], setup:()=>tutBase({money:100}), check:()=>S.cores > 2},
-  {t:'情境：超頻過頭', x:'現在把時脈拉到 4GHz，只有一顆風扇。<br>看溫度慢慢往上衝……<br>超過 <b class="y">85°C</b> 會自動降頻，核心變黃。<br>超過 <b class="r">95°C</b> CPU 會著火。', rect:'cpu',
+  {t:'賺錢', go:()=>[{id:'split', label:'左右拉這裡'}],  x:'滑桿決定算力拿去<b class="g">接案賺錢</b>還是<b class="c">渲染畫面</b>。<br>拉一下試試看。', hl:['split'], setup:()=>tutBase(), check:()=>S.split !== 70},
+  {t:'買東西', go:()=>shopGo('cpu', '按這裡買核心'),  x:'給你 $100。<br>按右上角的<b class="g">商店</b>，在 CPU 分頁買一顆核心。', hl:['openShop'], setup:()=>tutBase({money:100}), check:()=>S.cores > 2},
+  {t:'情境：超頻過頭', go:()=>[{el:$('tTxt').parentElement, label:'看溫度往上衝'}],  x:'現在把時脈拉到 4GHz，只有一顆風扇。<br>看溫度慢慢往上衝……<br>超過 <b class="y">85°C</b> 會自動降頻，核心變黃。<br>超過 <b class="r">95°C</b> CPU 會著火。', rect:'cpu',
     setup:()=>tutBase({cores:8, clockStep:12, fans:1, T:50}, 0.5), check:()=>S.T > 88},
-  {t:'過熱怎麼辦', x:'三個方法：按<b class="y">降頻</b>、商店加風扇、換更好的散熱器。<br>先按「降頻」幾下，讓溫度回到 85°C 以下。', hl:['bClockDn'],
+  {t:'過熱怎麼辦', go:()=>[{id:'bClockDn', label:'按這裡降頻'}],  x:'三個方法：按<b class="y">降頻</b>、商店加風扇、換更好的散熱器。<br>先按「降頻」幾下，讓溫度回到 85°C 以下。', hl:['bClockDn'],
     setup:()=>tutBase({cores:8, clockStep:12, fans:1, T:92}), check:()=>S.T < 84 && M.thr >= 1},
-  {t:'情境：不管它會怎樣', x:'如果解除溫度牆，又一直超頻……<br>看好了。', rect:'cpu',
+  {t:'情境：不管它會怎樣', go:()=>[{rig:'cpu', label:'看 CPU'}],  x:'如果解除溫度牆，又一直超頻……<br>看好了。', rect:'cpu',
     setup:()=>tutBase({cores:8, clockStep:16, wallBought:true, wallOff:true, T:99, cpuHP:30}, 0.5), check:()=>S.burns > 0 && now()-fx.cpuBurnAt > 2 && !$('overlay').classList.contains('show')},
   {t:'燒掉的代價', x:'CPU 燒掉後，核心和時脈全部歸零。<br>前面花的錢就白費了，所以溫度要一直顧著。', setup:()=>tutBase()},
-  {t:'情境：電源不夠', x:'很多核心加上顯示卡一起跑，200W 電源撐不住，會<b class="r">噴火花</b>。<br>太久會爆，還可能帶走顯示卡。<br>給你 $200，去商店「電源」分頁換一顆大的。', rect:'psu',
+  {t:'情境：電源不夠', go:()=>shopGo('psu', '按這裡換電源'),  x:'很多核心加上顯示卡一起跑，200W 電源撐不住，會<b class="r">噴火花</b>。<br>太久會爆，還可能帶走顯示卡。<br>給你 $200，去商店「電源」分頁換一顆大的。', rect:'psu',
     setup:()=>tutBase({cores:12, clockStep:6, gpu:2, split:20, money:200, cooler:2, fans:2, T:50}, 0.7), check:()=>S.psu > 0},
-  {t:'情境：記憶體卡住', x:'記憶體<b class="r">閃紅框</b>，代表 CPU 再強也被卡住。<br>給你 $100，去商店買記憶體。', rect:'ram',
+  {t:'情境：記憶體卡住', go:()=>shopGo('ram', '按這裡買記憶體'),  x:'記憶體<b class="r">閃紅框</b>，代表 CPU 再強也被卡住。<br>給你 $100，去商店買記憶體。', rect:'ram',
     setup:()=>tutBase({cores:12, clockStep:6, money:100, psu:3, cooler:2, fans:2, T:50}), check:()=>S.ram > 0},
-  {t:'情境：風扇積灰', x:'風扇用久了會積灰，越轉越慢。<br>按<b class="c">清灰</b>。', rect:'fans', hl:['bDust'],
+  {t:'情境：風扇積灰', go:()=>[{id:'bDust', label:'按這裡清灰'}],  x:'風扇用久了會積灰，越轉越慢。<br>按<b class="c">清灰</b>。', rect:'fans', hl:['bDust'],
     setup:()=>tutBase({dust:0.4, money:100}), check:()=>S.dust > 0.95},
-  {t:'事件：下雨', x:'下雨了！<br><b class="c">按住</b>下面的「防水布」，<b class="c">拖到電腦上</b>放開。<br>不蓋的話會漏水短路。', hl:['tool_tarp'],
+  {t:'事件：下雨', go:()=>[{drag:[{id:'tool_tarp'}, {rig:{x:200,y:120,w:400,h:260}}], label:'按住，拖到電腦上'}],  x:'下雨了！<br><b class="c">按住</b>下面的「防水布」，<b class="c">拖到電腦上</b>放開。<br>不蓋的話會漏水短路。', hl:['tool_tarp'],
     setup:()=>{ tutBase(); startEvent('rain'); env.rainGrace = 999; }, check:()=>env.cover},
-  {t:'事件：出太陽', x:'雨停了，出太陽。<br>防水布還蓋著會<b class="r">悶熱過熱</b>！<br>按住電腦上的防水布，拖到電腦外面放開。', hl:['rig'],
+  {t:'事件：出太陽', go:()=>[{drag:[{rig:{x:250,y:150,w:300,h:200}}, {out:1}], label:'按住防水布，拖出去'}],  x:'雨停了，出太陽。<br>防水布還蓋著會<b class="r">悶熱過熱</b>！<br>按住電腦上的防水布，拖到電腦外面放開。', hl:['rig'],
     setup:()=>{ tutBase({}, 0.6); env.cover = true; env.weather = 'sun'; env.t = 999; }, check:()=>!env.cover},
-  {t:'事件：貓咪', x:'貓跳到機殼上，擋住上面的風扇了。<br>按住貓，把牠拖出電腦。', rect:'fans2',
-    setup:()=>{ tutBase(); startEvent('cat'); env.catT = 999; }, check:()=>!env.cat},
-  {t:'事件：熱浪', x:'熱浪來了，室溫飆高。<br>按住「電風扇」拖到電腦上幫忙吹。', hl:['tool_efan'],
+  {t:'事件：貓咪', go:()=>env.cat ? [{drag:[{rig:{x:env.catX-75,y:2,w:155,h:104}}, {out:1}], label:'按住貓，拖出去'}] : [],  x:'貓跳到機殼上，擋住上面的風扇了。<br>按住貓，把牠拖出電腦。', rect:'fans2',
+    setup:()=>{ tutBase({}, 0.6); startEvent('cat'); env.catT = 999; }, check:()=>!env.cat},
+  {t:'事件：熱浪', go:()=>[{drag:[{id:'tool_efan'}, {rig:{x:200,y:120,w:400,h:260}}], label:'按住，拖到電腦上'}],  x:'熱浪來了，室溫飆高。<br>按住「電風扇」拖到電腦上幫忙吹。', hl:['tool_efan'],
     setup:()=>{ tutBase(); startEvent('heat'); env.t = 999; }, check:()=>env.efan},
-  {t:'事件：搗蛋鬼', x:'搗蛋鬼從右邊跑來，要拔電源旁邊的<b class="y">插座</b>！<br><b class="r">一直點他的頭</b>，點到他飛走為止。', rect:'outlet',
+  {t:'事件：搗蛋鬼', go:()=>env.gremlin && !['flee','fly'].includes(env.gremlin.state) ? [{rig:{x:env.gremlin.x-26,y:396,w:52,h:90}, label:'一直點他的頭'}] : [],  x:'搗蛋鬼從右邊跑來，要拔電源旁邊的<b class="y">插座</b>！<br><b class="r">一直點他的頭</b>，點到他飛走為止。', rect:'outlet',
     setup:()=>{ tutBase({}, 0.8); startEvent('gremlin'); }, check:()=>!env.gremlin && !env.unplugged, fail:()=>env.unplugged},
-  {t:'被拔插頭會怎樣', x:'插頭被拔掉，電腦就斷電：不賺錢、螢幕沒訊號、風扇也停了。<br>要花錢<b class="r">重新開機</b>。<br>給你 $100，按「重新開機」或直接點插座。', hl:['bBoot'], rect:'outlet',
+  {t:'被拔插頭會怎樣', go:()=>env.unplugged ? [{rig:{x:236,y:428,w:52,h:56}, label:'點插座插回去'}] : [],  x:'插頭被拔掉，電腦就斷電：不賺錢、螢幕沒訊號、風扇也停了。<br>要花錢<b class="r">重新開機</b>。<br>給你 $100，按「重新開機」或直接點插座。', hl:['bBoot'], rect:'outlet',
     setup:()=>{ tutBase({money:100, cores:4}); env.unplugged = true; }, check:()=>!env.unplugged},
   {t:'教學結束', x:'事件會不定時發生，要隨時注意。<br>右下角可以再看<b class="y">教學</b>，也可以按<b class="y">AI 代玩</b>看 AI 怎麼玩。<br>按「開始遊戲」回到你的進度。', last:true, setup:()=>tutBase()},
 ];
+function shopGo(tab, label){
+  if(!shopOpen) return [{id:'openShop', label:'先按商店'}];
+  if(curTab !== tab) return [{el:document.querySelector('#tabs [data-tab="'+tab+'"]'), label:'按這個分頁'}];
+  return [{id:'buy0', label}];
+}
+// ---- 指引圖層 ----
+const guideBox = [], trail = document.createElement('div'); trail.className = 'gtrail'; trail.style.display = 'none'; document.body.appendChild(trail);
+function gRect(sp){
+  if(!sp) return null;
+  if(sp.out){ const r = rig.getBoundingClientRect(); return {left:r.right+20, top:r.top+r.height*0.35, width:60, height:60}; }
+  if(sp.rig){
+    const h = typeof sp.rig === 'string' ? HIT[sp.rig] : sp.rig, r = rig.getBoundingClientRect(), kx = r.width/RW, ky = r.height/RH;
+    return {left:r.left+h.x*kx, top:r.top+h.y*ky, width:h.w*kx, height:h.h*ky};
+  }
+  const el = sp.el || $(sp.id); if(!el || !el.offsetParent) return null;
+  return el.getBoundingClientRect();
+}
+function guideTargets(){
+  if(!sandbox || !$('tut').classList.contains('show')) return [];
+  const st = STEPS[tutI];
+  if(tutDone || !st.check) return [{id:'tutNext', label: st.last ? '按這裡開始玩' : '按下一步'}];
+  return st.go ? st.go() : [];
+}
+function guideTick(){
+  requestAnimationFrame(guideTick);
+  const list = guideTargets().map(g => {
+    if(g.drag){ const a = gRect(g.drag[0]), b = gRect(g.drag[1]); return a && b ? [{r:a, label:g.label, to:b}, {r:b, label:'放這裡'}] : null; }
+    const r = gRect(g); return r ? {r, label:g.label} : null;
+  }).flat().filter(Boolean);
+  while(guideBox.length < list.length){ const d = document.createElement('div'); d.className = 'guide'; d.innerHTML = '<div class="ring"></div><div class="tag"></div>'; document.body.appendChild(d); guideBox.push(d); }
+  guideBox.forEach((d,i) => {
+    const g = list[i]; if(!g){ d.style.display = 'none'; return; }
+    d.style.display = ''; d.style.left = g.r.left+'px'; d.style.top = g.r.top+'px'; d.style.width = g.r.width+'px'; d.style.height = g.r.height+'px';
+    const tag = d.lastChild; if(tag.textContent !== g.label) tag.textContent = g.label;
+    tag.className = 'tag ' + (g.r.top > 70 ? 'up' : 'dn');
+  });
+  // 目標在畫面外就捲過去（每個目標只捲一次）
+  if(list[0]){
+    const key = tutI + list[0].label, r = list[0].r;
+    if(key !== guideTick.key && (r.top < 50 || r.top + r.height > innerHeight - 20)){
+      guideTick.key = key; scrollBy({top: r.top + r.height/2 - innerHeight*0.35, behavior:'smooth'});
+    } else if(key !== guideTick.key) guideTick.key = key;
+  }
+  // 拖曳示範：黃點從起點滑到終點
+  const dg = list.find(g => g.to);
+  if(dg && !drag){
+    const k = (performance.now() % 1600) / 1600, e = Math.min(1, k/0.75), ee = e<0.5 ? 2*e*e : 1-Math.pow(-2*e+2,2)/2;
+    const ax = dg.r.left+dg.r.width/2, ay = dg.r.top+dg.r.height/2, bx = dg.to.left+dg.to.width/2, by = dg.to.top+dg.to.height/2;
+    trail.style.display = ''; trail.style.left = (ax+(bx-ax)*ee)+'px'; trail.style.top = (ay+(by-ay)*ee)+'px'; trail.style.opacity = k > 0.85 ? 0 : 0.9;
+  } else trail.style.display = 'none';
+  // 教學框擋到目標就移到上面
+  const tut = $('tut');
+  if(tut.classList.contains('show')){
+    // 候選位置：下方中間 → 右下角 → 上方；選第一個不擋到目標的
+    const w = Math.min(560, innerWidth-24), h = tut.offsetHeight, ws = Math.min(420, innerWidth-24);
+    const boxes = [
+      {c:'',     l:(innerWidth-w)/2, t:innerHeight-58-h, w},
+      {c:'side', l:innerWidth-12-ws, t:innerHeight-58-h, w:ws},
+      {c:'top',  l:(innerWidth-w)/2, t:64, w},
+    ];
+    const rs = [];
+    list.forEach(g => { if(g.label !== '按下一步' && g.label !== '按這裡開始玩'){ rs.push(g.r); if(g.to) rs.push(g.to); } });
+    const clash = b => rs.some(r => r.left < b.l+b.w && r.left+r.width > b.l && r.top-50 < b.t+h && r.top+r.height > b.t);
+    const pick = boxes.find(b => !clash(b)) || boxes[0];
+    if(tut.dataset.pos !== pick.c){ tut.dataset.pos = pick.c; tut.classList.toggle('top', pick.c === 'top'); tut.classList.toggle('side', pick.c === 'side'); }
+  }
+}
+requestAnimationFrame(guideTick);
 function clearTutHL(){ document.querySelectorAll('.tut-hl').forEach(el => el.classList.remove('tut-hl')); fx.tutRect = null; }
 function showStep(){
   clearTutHL();
@@ -1618,10 +1718,9 @@ function showStep(){
   $('tutNext').textContent = st.last ? '開始遊戲' : '下一步';
   $('tutPrev').disabled = tutI === 0;
   $('tutSkip').style.visibility = st.last ? 'hidden' : 'visible';
-  (st.hl || []).forEach(id => $(id) && $(id).classList.add('tut-hl'));
+  if(!st.go) (st.hl || []).forEach(id => $(id) && $(id).classList.add('tut-hl'));
   if(st.rect) fx.tutRect = HIT[st.rect];
   tutDone = false; tutFailAt = 0;
-  if(!st.check) $('tutNext').classList.add('tut-hl');
   updateUI();
 }
 function startTutorial(){
@@ -1655,7 +1754,6 @@ setInterval(() => {
   if(st.check && !tutDone && st.check()){
     tutDone = true;
     $('tutOk').textContent = '[OK] 做得好，按「下一步」繼續';
-    $('tutNext').classList.add('tut-hl');
   }
   if(st.fail && !tutDone && !tutFailAt && st.fail()){
     tutFailAt = performance.now();
